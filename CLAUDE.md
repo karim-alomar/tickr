@@ -15,6 +15,11 @@ pnpm start              # serve the production build
 pnpm lint               # ESLint on the whole repo
 pnpm lint app/page.tsx  # ESLint on one file
 pnpm exec next typegen && pnpm exec tsc --noEmit  # type check
+
+pnpm prisma generate          # regenerate the client after editing the schema
+pnpm db:migrate --name <name> # create and apply a migration in development
+pnpm db:deploy                # apply pending migrations (production)
+pnpm db:studio                # browse the data
 ```
 
 `next typegen` generates the global route types (such as `LayoutProps<"/">` in `app/layout.tsx`) that `tsc` needs on a fresh checkout.
@@ -23,7 +28,7 @@ No test runner is set up yet.
 
 ## Architecture
 
-Tickr is still the `create-next-app` starter: a single App Router route in `app/`, with no data layer or API routes. The `@/*` import alias maps to the repo root, not to a `src/` directory.
+Tickr is still the `create-next-app` starter: a single App Router route in `app/`, with no API routes. Prisma is set up, but no route queries the database yet. The `@/*` import alias maps to the repo root, not to a `src/` directory.
 
 ### Cache Components is on
 
@@ -36,6 +41,15 @@ Tickr is still the `create-next-app` starter: a single App Router route in `app/
 - Links prefetch one shared App Shell per route. Use `<Link prefetch={true}>` to also prefetch content that depends on `params` or `searchParams`.
 
 Before working on data fetching, caching or navigation, read these under `node_modules/next/dist/docs/app/`: `getting-started/caching.md`, `guides/preserving-ui-state.md` and `guides/optimizing-prefetching.md`.
+
+### Database (Prisma ORM 7, Neon PostgreSQL)
+
+Stay on Prisma 7. The npm `latest` tag of `prisma` is a Prisma 8 release candidate with a different API, so always install `prisma@7`, `@prisma/client@7` and `@prisma/adapter-neon@7`, at the same version.
+
+- Models live in `prisma/schema.prisma`. The client is generated into `prisma/generated/`, which is gitignored; `postinstall` and `build` regenerate it.
+- Import `prisma` from `@/lib/prisma`, in server code only. Don't create another `PrismaClient`.
+- `DATABASE_URL` is Neon's pooled URL, used by the app. `DATABASE_URL_UNPOOLED` is the direct URL, used by the Prisma CLI through `prisma.config.ts`. Keep both in `.env`, not `.env.local`, which the Prisma CLI doesn't read.
+- Cache Components: for fresh data, call `await io()` (from `next/cache`) before the query, in a component inside `<Suspense>`; without it `next build` fails. For cached data, query inside a `"use cache"` function; if that gets prerendered, the build needs `DATABASE_URL`.
 
 ### Styling
 
