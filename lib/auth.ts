@@ -1,0 +1,21 @@
+import "server-only";
+
+import { mergeGuestIntoUser } from "@/lib/dal/user";
+import { betterAuth } from "better-auth";
+import { prismaAdapter } from "better-auth/adapters/prisma";
+import { nextCookies } from "better-auth/next-js";
+import { anonymous } from "better-auth/plugins";
+import { prisma } from "./prisma";
+
+export const auth = betterAuth({
+  database: prismaAdapter(prisma, { provider: "postgresql" }),
+  emailAndPassword: { enabled: true },
+  plugins: [
+    anonymous({
+      onLinkAccount: ({ anonymousUser, newUser }) =>
+        mergeGuestIntoUser(anonymousUser.user.id, newUser.user.id),
+      disableDeleteAnonymousUser: true,
+    }),
+    nextCookies(),
+  ],
+});
