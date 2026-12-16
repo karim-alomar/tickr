@@ -18,18 +18,28 @@ Trading features (buying, selling, portfolios) are out of scope; add them only w
 
 ### Product rules
 
-- Live prices go over a socket, never polling. The transport is Socket.IO, in a standalone server next to the Next.js app.
+- Live prices go over a socket, never polling. The transport is Socket.IO, in a standalone market server.
 - Market data comes through a provider interface, currently backed by a mock provider. The UI never depends on the mock, so a real provider can replace it without UI changes.
 - A stock's live price always matches the last point of its chart.
 - Every view handles loading, empty, error and disconnected states, in both languages and both color schemes.
 - The chart library isn't chosen yet; propose one to the user before adding it.
-- Record notable decisions, with the reason, in `README.md` or `docs/decisions.md` in the same change.
+- Record notable decisions in `docs/decisions.md` in the same change: the decision, why, and what it changed. Read the entry before changing something it covers; if a decision is replaced, update its entry and say what replaced it.
 - When setup changes (env vars, commands, services), update the README's run instructions in the same change.
 - AI rules that shape the work live in this repo, not in personal settings. Never commit secrets or personal paths.
 
+### Repository layout
+
+The repo is moving to a pnpm monorepo, and the move isn't done yet:
+
+- `apps/web`: this Next.js app (everything at the repo root today).
+- `apps/market`: the market server (Socket.IO, price simulator, price history).
+- `packages/shared` (`@tickr/shared`): types, socket events and the stock list, used by both apps.
+
+Shared code goes in `packages/`, never copied between apps. Until the move, paths in this file are relative to the repo root; after it, they are inside `apps/web`.
+
 ## Commands
 
-Use pnpm only (pinned through `packageManager`); ignore the npm/yarn/bun variants in the README.
+Use pnpm only (pinned through `packageManager`).
 
 ```bash
 pnpm dev                # dev server on http://localhost:3000
@@ -76,11 +86,11 @@ Stay on Prisma 7. The npm `latest` tag of `prisma` is a Prisma 8 release candida
 
 ### Data Access Layer
 
-Every database query lives in `lib/dal/<domain>/`: the queries in `<domain>.ts`, their zod schemas in `schema.ts`, and a barrel `index.ts`. API routes, server components and actions call the DAL and never import prisma; ESLint (`no-restricted-imports`) enforces it.
+Every database query lives in `lib/dal/<domain>/`: the queries in `<domain>.ts` and a barrel `index.ts`. API routes, server components and actions call the DAL and never import prisma; ESLint (`no-restricted-imports`) enforces it.
 
-- Each DAL file imports `"server-only"` and exports small typed functions that take the owner id explicitly and scope every query by it.
+- The DAL is server code only. Each query file imports `"server-only"` and exports small typed functions that take the owner id explicitly and scope every query by it. Client components never import from `lib/dal`.
 - The owner id is `session.user.id` from `getSession()` in `lib/session.ts`, never a value sent by the client.
-- `lib/dal/auth` only holds Better Auth's Prisma adapter; Better Auth runs its own queries.
+- `lib/dal/auth/adapter.ts` holds Better Auth's Prisma adapter; Better Auth runs its own queries. Import it from `@/lib/dal/auth/adapter`.
 
 ### Auth (Better Auth)
 
@@ -93,7 +103,7 @@ Every database query lives in `lib/dal/<domain>/`: the queries in `<domain>.ts`,
 
 ### Page routes
 
-Page paths live in `routes/index.ts`, without the language prefix. Add every new page to `ROUTES` and use it in links, redirects and `proxy.ts` instead of writing the path as a string. Pages that logged-in users shouldn't see, and where no guest is created, also go in `AUTH_ROUTES`.
+Page paths live in `routes/index.ts`, without the language prefix. Add every new page to `ROUTES` and use it in links, redirects and `proxy.ts` instead of writing the path as a string. `typedRoutes` is on in `next.config.ts`, so link targets are type checked; a path with a parameter goes in `ROUTES` as a function that returns a `Route`. Pages that logged-in users shouldn't see, and where no guest is created, also go in `AUTH_ROUTES`.
 
 ### Languages (next-intl)
 
@@ -103,25 +113,38 @@ English (`en`, the default) and Arabic (`ar`, right-to-left). English URLs have 
 - All visible text goes in `messages/en.json` and `messages/ar.json`, with the same keys in both. `global.d.ts` types the keys from `en.json` only, so a key missing from `ar.json` is not a type error.
 - Read text with `useTranslations` in client components and `getTranslations` in async server components.
 - Import `Link`, `useRouter`, `usePathname` and `redirect` from `@/i18n/navigation`, not from `next/link` or `next/navigation`. They keep the language in links, and `usePathname` returns the path without `/ar`.
-- `i18n/request.ts` gets the language from `next/root-params`, so don't call `setRequestLocale`. Keep `[locale]` as the folder name, and don't add an `app/layout.tsx`: either change breaks it. Root params don't work in Server Actions and Route Handlers; pass the locale explicitly there, as in `getTranslations({ locale, namespace })`.
+- `i18n/request.ts` gets the language from `next/root-params`, so don't call `setRequestLocale`. Keep `[locale]` as the folder name, and don't add an `app/layout.tsx`: either change breaks it. Keep `generateStaticParams` in `app/[locale]/layout.tsx`: Cache Components needs a value for the `locale` root param, and every page fails without it. Root params don't work in Server Actions and Route Handlers; pass the locale explicitly there, as in `getTranslations({ locale, namespace })`.
 - Use logical Tailwind classes (`ms-4`, `text-start`) instead of `ml-4` and `text-left`, so layouts flip in Arabic.
 
 ### Styling
 
 Tailwind CSS v4 runs through the `@tailwindcss/turbopack` loader rule in `next.config.ts`, so there is no PostCSS config and no `tailwind.config.*`. Theme tokens are defined in `app/globals.css` under `@theme inline`. Dark mode follows `prefers-color-scheme`; there is no `.dark` class.
 
-shadcn/ui components (Base UI, `base-nova` style) live in `components/ui/`. Add only the ones you need with `pnpm dlx shadcn@4.24.1 add <name>`, then pin any dependency it adds.
+shadcn/ui components (Base UI, `base-nova` style) live in `components/ui/`. Add only the ones you need with `pnpm dlx shadcn@4.24.1 add <name>`, then pin any dependency it adds. Don't copy components from Radix-based projects or add Radix packages: Base UI and Radix components don't mix.
 
 ## Code style
 
 Build forms with `Form` and `FormInput` from `@/components/form`: `Form` shows the spinner, disables the submit button and displays the root error. Pass `isPending` to keep the spinner during navigation.
 
-Form zod schemas live in `schema/<name>.ts` (such as `schema/auth.ts`), never in `components/`. Their messages are translated, so export a function that takes the `validation` translator (such as `createLoginSchema(t)`). DAL schemas stay in `lib/dal/<domain>/schema.ts`.
+All zod schemas, for forms and queries, live in `schemas/<domain>.ts` at the repo root, shared by client and server code; never in `components/` or `lib/dal/`. Keep them pure: only zod and types, no imports from `lib/dal`, `lib/prisma` or `server-only`, and no database checks inside a schema (do those in the DAL or the action). Form messages are translated, so export a function that takes the `validation` translator (such as `createLoginSchema(t)` in `schemas/auth.ts`).
 
 Don't add code comments on your own; write them only when the user asks. Leave existing and generated comments as they are.
 
 ## Git workflow
 
-Never commit or push directly to `main`. For every change, create a new branch from `main` (in its own git worktree, with dependencies installed there), and leave the changes there uncommitted for the user to review.
+Every change goes feature branch → `dev` → `main`. Never commit or push directly to `dev` or `main`.
 
-Don't commit, push or open a pull request on your own; do it only when the user asks. Pull requests go into `main`.
+1. Create the branch from an up-to-date `dev` (`git switch dev && git pull && git switch -c feat/<name>`), in the main checkout. Don't create a git worktree for this project.
+2. Leave the changes uncommitted for the user to review. Don't commit, push or open a pull request on your own; do it only when the user asks.
+3. Open the pull request into `dev`.
+4. Release with a pull request from `dev` into `main`, merged with a merge commit. Squash or rebase makes the two branches diverge.
+
+### Pull request checks
+
+Three GitHub Actions workflows in `.github/workflows/` run on every pull request into `dev` or `main`:
+
+- `code-checks` runs lint, the type check and the build. It uses placeholder environment values, so add any new variable the build needs to `code-checks.yml`. When a test runner is added, add a test step there.
+- `trivy` fails on HIGH or CRITICAL vulnerabilities that have a fix, and on committed secrets. If the vulnerable package is a transitive dependency, pin a patched version under `overrides` in `pnpm-workspace.yaml`.
+- `branch-flow` fails a pull request into `main` that doesn't come from `dev`.
+
+Before handing over a change, run lint and the type check, and the build if routes, config or dependencies changed. Pin actions to a full commit SHA, with the version in a comment.

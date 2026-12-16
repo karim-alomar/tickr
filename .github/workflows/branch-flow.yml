@@ -1,0 +1,29 @@
+name: Branch flow
+
+on:
+  pull_request:
+    branches: [main, dev]
+    types: [opened, synchronize, reopened, edited]
+
+permissions: {}
+
+jobs:
+  branch-flow:
+    name: branch-flow
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Allow only dev into main
+        env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          if [ "$BASE" != "main" ]; then
+            exit 0
+          fi
+          if [ "$HEAD" = "dev" ] && [ "$HEAD_REPO" = "$GITHUB_REPOSITORY" ]; then
+            exit 0
+          fi
+          echo "::error::Only dev can be merged into main. Change the base of this pull request to dev."
+          exit 1

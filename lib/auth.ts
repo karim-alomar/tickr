@@ -1,14 +1,13 @@
 import "server-only";
 
+import { authDatabase } from "@/lib/dal/auth/adapter";
 import { mergeGuestIntoUser } from "@/lib/dal/user";
 import { betterAuth } from "better-auth";
-import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import { anonymous } from "better-auth/plugins";
-import { prisma } from "./prisma";
 
 export const auth = betterAuth({
-  database: prismaAdapter(prisma, { provider: "postgresql" }),
+  database: authDatabase,
   emailAndPassword: { enabled: true },
   plugins: [
     anonymous({
