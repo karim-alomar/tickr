@@ -1,11 +1,16 @@
-import { SessionProvider } from "@/components/session-provider";
+import { GuestSession } from "@/components/guest-session";
+import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { QueryProvider } from "@/context/query-context";
+import { SessionProvider } from "@/context/session-context";
+import { ThemeProvider } from "@/context/theme-context";
 import { routing } from "@/i18n/routing";
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Readex_Pro } from "next/font/google";
+import { Suspense } from "react";
 import "../globals.css";
 
 const readex = Readex_Pro({
@@ -43,13 +48,24 @@ export default async function RootLayout({
       lang={locale}
       dir={direction}
       className={`${readex.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col">
         <NextIntlClientProvider>
           <DirectionProvider direction={direction}>
-            <TooltipProvider>
-              <SessionProvider>{children}</SessionProvider>
-            </TooltipProvider>
+            <ThemeProvider>
+              <TooltipProvider>
+                <QueryProvider>
+                  <SessionProvider>
+                    <Suspense fallback={null}>
+                      <GuestSession />
+                    </Suspense>
+                    {children}
+                  </SessionProvider>
+                </QueryProvider>
+                <Toaster dir={direction} />
+              </TooltipProvider>
+            </ThemeProvider>
           </DirectionProvider>
         </NextIntlClientProvider>
       </body>

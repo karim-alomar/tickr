@@ -1,13 +1,15 @@
 "use client";
 
+import { ChartContainer, ChartTooltip } from "@/components/ui/chart";
 import {
-  type ChartConfig,
-  ChartContainer,
-  ChartTooltip,
-} from "@/components/ui/chart";
+  AXIS_SETTINGS,
+  CHART_TICK_COUNT,
+  CHART_TICK_STYLE,
+  PRICE_CHART_CONFIG,
+} from "@/config/constants/chart";
 import { useMarketFormat } from "@/hooks/use-market-format";
-import { AXIS_SETTINGS, getTimeTicks } from "@/lib/market/time-ticks";
 import type { Period, PricePoint } from "@tickr/shared";
+import { scaleTime } from "d3-scale";
 import { useId } from "react";
 import {
   Area,
@@ -18,39 +20,11 @@ import {
   YAxis,
 } from "recharts";
 
-const chartConfig = {
-  price: { color: "var(--chart-1)" },
-} satisfies ChartConfig;
-
 type PriceChartProps = {
   points: PricePoint[];
   period: Period;
   label: string;
 };
-
-const TICK_STYLE = { fill: "var(--ink-2)" };
-
-function getPriceAxis(points: PricePoint[]) {
-  const prices = points.map((point) => point.price);
-  const lowest = Math.min(...prices);
-  const highest = Math.max(...prices);
-  const roughStep = (highest - lowest || highest * 0.01) / 4;
-  const magnitude = 10 ** Math.floor(Math.log10(roughStep));
-  const factor = [1, 2, 2.5, 5, 10].find(
-    (candidate) => candidate * magnitude >= roughStep,
-  );
-  const step = (factor ?? 10) * magnitude;
-  const start = Math.floor(lowest / step);
-  const end = Math.ceil(highest / step);
-
-  return {
-    domain: [start * step, end * step],
-    ticks: Array.from(
-      { length: end - start + 1 },
-      (_, index) => (start + index) * step,
-    ),
-  };
-}
 
 export function PriceChart({ points, period, label }: PriceChartProps) {
   const id = useId();
@@ -61,14 +35,17 @@ export function PriceChart({ points, period, label }: PriceChartProps) {
   if (!first || !last) return null;
 
   const axis = AXIS_SETTINGS[period];
-  const priceAxis = getPriceAxis(points);
+  const timeTicks = scaleTime()
+    .domain([first.time, last.time])
+    .ticks(CHART_TICK_COUNT)
+    .map(Number);
   const fadeId = `${id}-fade`;
   const dotsId = `${id}-dots`;
 
   return (
     <div dir="ltr" role="group" aria-label={label}>
       <ChartContainer
-        config={chartConfig}
+        config={PRICE_CHART_CONFIG}
         className="aspect-auto h-72 w-full md:h-96"
       >
         <AreaChart
@@ -82,11 +59,7 @@ export function PriceChart({ points, period, label }: PriceChartProps) {
                 stopColor="var(--color-price)"
                 stopOpacity={0.22}
               />
-              <stop
-                offset="1"
-                stopColor="var(--color-price)"
-                stopOpacity={0}
-              />
+              <stop offset="1" stopColor="var(--color-price)" stopOpacity={0} />
             </linearGradient>
             <pattern
               id={dotsId}
@@ -109,21 +82,21 @@ export function PriceChart({ points, period, label }: PriceChartProps) {
             type="number"
             scale="time"
             domain={[first.time, last.time]}
-            ticks={getTimeTicks(first.time, last.time, period)}
+            ticks={timeTicks}
             tickFormatter={(time: number) => format.date(time, axis.label)}
             tickLine={false}
             axisLine={false}
-            tick={TICK_STYLE}
+            tick={CHART_TICK_STYLE}
             tickMargin={12}
             minTickGap={28}
             height={36}
           />
           <YAxis
+            domain={["auto", "auto"]}
+            tickCount={CHART_TICK_COUNT}
             orientation="right"
-            domain={priceAxis.domain}
-            ticks={priceAxis.ticks}
             interval={0}
-            tick={TICK_STYLE}
+            tick={CHART_TICK_STYLE}
             tickFormatter={(price: number) => format.price(price)}
             tickLine={false}
             axisLine={false}

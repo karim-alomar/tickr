@@ -3,7 +3,7 @@
 import {
   useMarketClient,
   useMarketStatus,
-} from "@/components/market/market-provider";
+} from "@/context/market-context";
 import {
   appendPrice,
   type Period,
