@@ -4,6 +4,29 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 @AGENTS.md
 
+## Product
+
+Tickr is a mini trading app: live stock prices, price history and a personal watchlist.
+
+### Features
+
+- **Stock list**: shows each stock's name and current price, updating live.
+- **Stock detail**: shows the live price and a chart of past performance, with a period switch (1D, 1W, 1Y and so on).
+- **Watchlist**: users, including guests, can star and unstar stocks, and the star shows wherever the stock appears. Its rows belong to an owner, so follow the guest merge rules under "Auth".
+
+Trading features (buying, selling, portfolios) are out of scope; add them only when the user asks.
+
+### Product rules
+
+- Live prices go over a socket, never polling. The transport is Socket.IO, in a standalone server next to the Next.js app.
+- Market data comes through a provider interface, currently backed by a mock provider. The UI never depends on the mock, so a real provider can replace it without UI changes.
+- A stock's live price always matches the last point of its chart.
+- Every view handles loading, empty, error and disconnected states, in both languages and both color schemes.
+- The chart library isn't chosen yet; propose one to the user before adding it.
+- Record notable decisions, with the reason, in `README.md` or `docs/decisions.md` in the same change.
+- When setup changes (env vars, commands, services), update the README's run instructions in the same change.
+- AI rules that shape the work live in this repo, not in personal settings. Never commit secrets or personal paths.
+
 ## Commands
 
 Use pnpm only (pinned through `packageManager`); ignore the npm/yarn/bun variants in the README.
@@ -13,7 +36,7 @@ pnpm dev                # dev server on http://localhost:3000
 pnpm build              # production build
 pnpm start              # serve the production build
 pnpm lint               # ESLint on the whole repo
-pnpm lint app/page.tsx  # ESLint on one file
+pnpm lint proxy.ts      # ESLint on one file
 pnpm exec next typegen && pnpm exec tsc --noEmit  # type check
 
 pnpm prisma generate          # regenerate the client after editing the schema
@@ -22,13 +45,13 @@ pnpm db:deploy                # apply pending migrations (production)
 pnpm db:studio                # browse the data
 ```
 
-`next typegen` generates the global route types (such as `LayoutProps<"/">` in `app/layout.tsx`) that `tsc` needs on a fresh checkout.
+`next typegen` generates the global route types (such as `LayoutProps<"/[locale]">` in `app/[locale]/layout.tsx`) and the `next/root-params` types that `tsc` needs on a fresh checkout.
 
 No test runner is set up yet.
 
 ## Architecture
 
-Tickr's home page (`app/page.tsx`) is still the `create-next-app` starter, plus an account header. `/login` and `/signup` are the auth pages, and `app/api/auth/[...all]` is Better Auth's handler. The `@/*` import alias maps to the repo root, not to a `src/` directory.
+Every page lives under `app/[locale]/`, whose `layout.tsx` is the root layout. Tickr's home page (`app/[locale]/page.tsx`) is still the `create-next-app` starter, plus an account header. `/login` and `/signup` are the auth pages, and `app/api/auth/[...all]` is Better Auth's handler. The `@/*` import alias maps to the repo root, not to a `src/` directory.
 
 ### Cache Components is on
 
@@ -61,11 +84,27 @@ Every database query lives in `lib/dal/<domain>/`: the queries in `<domain>.ts`,
 
 ### Auth (Better Auth)
 
-- `SessionProvider` in `app/layout.tsx` shares the session; client components read it with `useSession()` from `@/components/session-provider`. It also creates a guest on the first visit to any page except `/login` and `/signup`, where it could overwrite a login in progress: it calls `signIn.anonymous()`, which stores a `user` row with `isAnonymous: true` and sets an httpOnly session cookie. Check `user.isAnonymous` wherever a real account is required.
+- `SessionProvider` in `app/[locale]/layout.tsx` shares the session; client components read it with `useSession()` from `@/components/session-provider`. It also creates a guest on the first visit to any page except `/login` and `/signup`, where it could overwrite a login in progress: it calls `signIn.anonymous()`, which stores a `user` row with `isAnonymous: true` and sets an httpOnly session cookie. Check `user.isAnonymous` wherever a real account is required.
 - When a guest logs in or signs up, `onLinkAccount` in `lib/auth.ts` calls `mergeGuestIntoUser`, which moves the guest's rows to the account and deletes the guest in one transaction. The user id changes. **Every new model with an owner id must be moved there**, or its rows are lost at login. If the model is unique per owner (such as `userId` + `symbol`), first delete the guest rows the account already has; otherwise the move throws and the guest can't log in.
-- `proxy.ts` redirects logged-in users from `/login` and `/signup` to `/`; guests stay. After a login the form calls `window.location.reload()`, and the proxy does the redirect. Don't use `router.refresh()` there, and don't render a link to `/login` for logged-in users: the client router caches the redirect, and `/login` stays unreachable after logout. It reads the full session, because guests have the same cookie. It is only for redirects: still check the session wherever data is read or changed.
+- `proxy.ts` redirects logged-in users from `/login` and `/signup` to the home page of the same language; guests stay. After a login the form calls `window.location.reload()`, and the proxy does the redirect. Don't use `router.refresh()` there, and don't render a link to `/login` for logged-in users: the client router caches the redirect, and `/login` stays unreachable after logout. It reads the full session, because guests have the same cookie. It is only for redirects: still check the session wherever data is read or changed.
 - Await `guestSessionSettled()` before any new sign-in method, so a late guest response can't overwrite the real session.
+- Show Better Auth errors with `useAuthErrorMessage()` from `@/hooks/use-auth-error-message`. `config/auth-errors.ts` maps each error code to a key under `authErrors` in the message files; add new codes there, for example after adding a plugin.
 - After adding a Better Auth plugin, update `prisma/schema.prisma` with the fields it needs and create a migration.
+
+### Page routes
+
+Page paths live in `routes/index.ts`, without the language prefix. Add every new page to `ROUTES` and use it in links, redirects and `proxy.ts` instead of writing the path as a string. Pages that logged-in users shouldn't see, and where no guest is created, also go in `AUTH_ROUTES`.
+
+### Languages (next-intl)
+
+English (`en`, the default) and Arabic (`ar`, right-to-left). English URLs have no prefix (`/login`), Arabic ones start with `/ar` (`/ar/login`). On a URL without a prefix, the `NEXT_LOCALE` cookie and then the browser language can redirect to `/ar`.
+
+- Locales and routing options are in `i18n/routing.ts`. `proxy.ts` runs the logged-in redirect first, then next-intl's middleware. Its matcher skips `/api`, Next.js internals and paths with a dot.
+- All visible text goes in `messages/en.json` and `messages/ar.json`, with the same keys in both. `global.d.ts` types the keys from `en.json` only, so a key missing from `ar.json` is not a type error.
+- Read text with `useTranslations` in client components and `getTranslations` in async server components.
+- Import `Link`, `useRouter`, `usePathname` and `redirect` from `@/i18n/navigation`, not from `next/link` or `next/navigation`. They keep the language in links, and `usePathname` returns the path without `/ar`.
+- `i18n/request.ts` gets the language from `next/root-params`, so don't call `setRequestLocale`. Keep `[locale]` as the folder name, and don't add an `app/layout.tsx`: either change breaks it. Root params don't work in Server Actions and Route Handlers; pass the locale explicitly there, as in `getTranslations({ locale, namespace })`.
+- Use logical Tailwind classes (`ms-4`, `text-start`) instead of `ml-4` and `text-left`, so layouts flip in Arabic.
 
 ### Styling
 
@@ -77,7 +116,7 @@ shadcn/ui components (Base UI, `base-nova` style) live in `components/ui/`. Add 
 
 Build forms with `Form` and `FormInput` from `@/components/form`: `Form` shows the spinner, disables the submit button and displays the root error. Pass `isPending` to keep the spinner during navigation.
 
-Form zod schemas live in `schema/<name>.ts` (such as `schema/auth.ts`), never in `components/`. DAL schemas stay in `lib/dal/<domain>/schema.ts`.
+Form zod schemas live in `schema/<name>.ts` (such as `schema/auth.ts`), never in `components/`. Their messages are translated, so export a function that takes the `validation` translator (such as `createLoginSchema(t)`). DAL schemas stay in `lib/dal/<domain>/schema.ts`.
 
 Don't add code comments on your own; write them only when the user asks. Leave existing and generated comments as they are.
 

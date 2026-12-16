@@ -1,5 +1,9 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+import { FieldError, FieldGroup } from "@/components/ui/field";
+import { Spinner } from "@/components/ui/spinner";
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import {
   type FieldValues,
@@ -7,9 +11,6 @@ import {
   type SubmitHandler,
   type UseFormReturn,
 } from "react-hook-form";
-import { Button } from "@/components/ui/button";
-import { FieldError, FieldGroup } from "@/components/ui/field";
-import { Spinner } from "@/components/ui/spinner";
 
 type FormProps<T extends FieldValues> = {
   form: UseFormReturn<T>;
@@ -28,6 +29,7 @@ export function Form<T extends FieldValues>({
   children,
   footer,
 }: FormProps<T>) {
+  const t = useTranslations("common");
   const { errors, isSubmitting } = form.formState;
   const isLoading = isSubmitting || isPending;
 
@@ -35,7 +37,7 @@ export function Form<T extends FieldValues>({
     try {
       await onSubmit(values, event);
     } catch {
-      form.setError("root", { message: "Something went wrong. Try again." });
+      form.setError("root", { message: t("genericError") });
     }
   };
 
@@ -51,7 +53,7 @@ export function Form<T extends FieldValues>({
           {children}
           <FieldError errors={[errors.root]} />
           <Button type="submit" disabled={isLoading}>
-            {isLoading && <Spinner />}
+            {isLoading && <Spinner aria-label={t("loading")} />}
             {submitLabel}
           </Button>
           {footer}

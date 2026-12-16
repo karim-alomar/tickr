@@ -1,0 +1,54 @@
+{
+  "common": {
+    "loading": "Loading",
+    "genericError": "Something went wrong. Try again."
+  },
+  "languages": {
+    "en": "English",
+    "ar": "العربية"
+  },
+  "account": {
+    "guest": "Guest",
+    "logIn": "Log in",
+    "logOut": "Log out"
+  },
+  "auth": {
+    "loginTitle": "Log in",
+    "signupTitle": "Create an account",
+    "description": "What you did as a guest moves to your account.",
+    "name": "Name",
+    "email": "Email",
+    "password": "Password",
+    "loginFooter": "New here? <link>Create an account</link>",
+    "signupFooter": "Already have an account? <link>Log in</link>"
+  },
+  "authErrors": {
+    "unknown": "Something went wrong. Try again.",
+    "invalidEmailOrPassword": "Invalid email or password",
+    "userAlreadyExists": "User already exists. Use another email.",
+    "invalidEmail": "Please enter a valid email address.",
+    "invalidPassword": "Incorrect password.",
+    "passwordTooShort": "Your password is too short.",
+    "passwordTooLong": "Your password is too long.",
+    "failedToCreateUser": "We couldn't create your account. Please try again.",
+    "failedToCreateSession": "We couldn't sign you in. Please try again.",
+    "crossSiteLoginBlocked": "This sign-in request was blocked for security reasons. Please try again from the login page.",
+    "invalidOrigin": "This request came from an unrecognized source.",
+    "rateLimited": "Too many attempts. Please try again later."
+  },
+  "validation": {
+    "email": "Enter a valid email",
+    "nameRequired": "Enter your name",
+    "passwordRequired": "Enter your password",
+    "passwordMin": "Use at least {min, number} characters",
+    "passwordMax": "Use at most {max, number} characters"
+  },
+  "home": {
+    "nextLogo": "Next.js logo",
+    "vercelLogo": "Vercel logomark",
+    "title": "To get started, edit the <code>page.tsx</code> file.",
+    "description": "Looking for a starting point or more instructions? Head over to <templates>Templates</templates> or the <learning>Learning</learning> center.",
+    "deploy": "Deploy Now",
+    "docs": "Documentation"
+  }
+}
