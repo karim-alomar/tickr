@@ -62,7 +62,7 @@ No test runner is set up yet.
 
 ## Architecture
 
-Every page lives under `app/[locale]/`, whose `layout.tsx` is the root layout. Tickr's home page (`app/[locale]/page.tsx`) is still the `create-next-app` starter, plus an account header. `/login` and `/signup` are the auth pages, and `app/api/auth/[...all]` is Better Auth's handler. The `@/*` import alias maps to `apps/web`, not to a `src/` directory.
+Every page lives under `app/[locale]/`, whose `layout.tsx` is the root layout. Tickr's home page (`app/[locale]/page.tsx`) is still the `create-next-app` starter, plus an account header. `(auth)` holds `/login` and `/signup`, and `app/api/auth/[...all]` is Better Auth's handler. The `@/*` import alias maps to `apps/web`, not to a `src/` directory.
 
 ### Cache Components is on
 
@@ -119,9 +119,23 @@ English (`en`, the default) and Arabic (`ar`, right-to-left). English URLs have 
 
 ### Styling
 
+#### Design system: Tessera
+
+All UI, now and in the future, follows the Tessera design system: a teal primary, an amber counterpoint and cool neutral greys. The tokens are in `app/globals.css`. Don't introduce another palette, font, radius or shadow.
+
+- **Colors:** use semantic tokens, never raw Tailwind colors or hex values. Surfaces: `bg-background`, `bg-surface`, `bg-surface-2`, `bg-surface-3`. Text: `text-ink`, `text-ink-2` (secondary). `text-ink-3` is for icons only, because its contrast is too low for small text. Lines: `border-line`, `border-line-strong`. Hex values belong only in `globals.css`, `app/icon.svg` and the `viewport` export.
+- **Meaning:** `primary` for actions and charts, `warm` for the star, `success` for a rising price, `danger` for a falling one, `warning` for a lost connection. Never show a rise or fall by color alone; keep the arrow and the sign.
+- **Contrast:** on a `-soft` background, use the matching `-strong` text (`bg-success-soft text-success-strong`). Text on `bg-primary` is `text-primary-foreground`, not white. White text goes on `bg-primary-deep`.
+- **Shape:** `rounded-control` (buttons, fields), `rounded-surface` (cards), `rounded-tile` (small tiles), `rounded-full` (pills). Shadows are `shadow-float` and `shadow-modal` only.
+- **Type:** Readex Pro, which covers Arabic and Latin. Use `.num` for prices and `.eyebrow` for column labels.
+- **Patterns:** `.dot-backdrop` behind page headings, `.weave` on `bg-primary-deep` panels.
+- Check every new screen in English and Arabic, light and dark, and at phone width.
+
+#### Setup
+
 Tailwind CSS v4 runs through the `@tailwindcss/turbopack` loader rule in `next.config.ts`, so there is no PostCSS config and no `tailwind.config.*`. Theme tokens are defined in `app/globals.css` under `@theme inline`. Dark mode follows `prefers-color-scheme`; there is no `.dark` class.
 
-shadcn/ui components (Base UI, `base-nova` style) live in `components/ui/`. Add only the ones you need with `pnpm dlx shadcn@4.24.1 add <name>`, then pin any dependency it adds. Don't copy components from Radix-based projects or add Radix packages: Base UI and Radix components don't mix.
+shadcn/ui components (Base UI, `base-nova` style) live in `components/ui/`. Add only the ones you need with `pnpm dlx shadcn@4.24.1 add <name>`, then pin any dependency it adds and restyle the component with Tessera tokens. `rtl` is on in `components.json`, so the CLI writes logical classes. Don't copy components from Radix-based projects or add Radix packages: Base UI and Radix components don't mix.
 
 ## Code style
 

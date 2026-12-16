@@ -10,7 +10,7 @@ A mini trading app: live stock prices, price history and a personal watchlist, i
 - PostgreSQL on Neon, through Prisma 7
 - Better Auth, with guest sessions
 - next-intl for English and Arabic (right to left)
-- Tailwind CSS 4 and shadcn/ui
+- Tailwind CSS 4 and shadcn/ui, themed with the Tessera design system
 
 ## Run it locally
 
@@ -103,4 +103,4 @@ Three checks run on every pull request into `dev` or `main`:
 ## More documentation
 
 - [docs/decisions.md](docs/decisions.md): the decisions behind the project, with reasons
-- [CLAUDE.md](CLAUDE.md): detailed conventions, for AI agents and people
+- [CLAUDE.md](CLAUDE.md): detailed conventions and the design system, for AI agents and people

@@ -114,6 +114,14 @@ These set the direction for work that is not built yet.
 - **Why:** inside the DAL, client components had to import from server code, so the DAL needed an exception for its schema files and its barrels couldn't export server-only functions. In a shared folder, the same schema checks a form in the browser and its action on the server, and the DAL is server-only with no exceptions.
 - **What it changed:** `lib/dal/auth/schema.ts` became `schemas/auth.ts`, and `lib/dal/user/schema.ts` became `schemas/user.ts`. Schemas stay pure: only zod and types, no imports from `lib/dal`, `lib/prisma` or `server-only`, and no database checks.
 
+## Design
+
+### The Tessera design system
+
+- **Decision:** all UI uses Tessera, the design system from our boilerplate project: teal, amber, cool greys and Readex Pro. It replaced shadcn's default theme and Geist.
+- **Why:** one set of tokens keeps every screen consistent, in light and dark. Geist has no Arabic letters; Readex Pro covers Arabic and Latin, so both languages share one typeface.
+- **What it changed:** only the tokens were brought over, not the components: the boilerplate uses Radix and this app uses Base UI. Dark mode follows the system setting, so there is no theme switch. The rules are in `CLAUDE.md` under "Design system: Tessera".
+
 ## Languages
 
 ### English and Arabic with next-intl
@@ -124,7 +132,7 @@ These set the direction for work that is not built yet.
 
 ### The language switcher is in the layout
 
-- **Decision:** put the switcher in the root layout, not in each page (PR #4).
+- **Decision:** put the switcher in the layouts, not in each page. PR #4 had it in the root layout; it is now in the header of the `(auth)` layout, which has its own design. The starter home page shows it until it gets a layout of its own.
 - **Why:** every page gets it, including new ones. A layout isn't rebuilt on each navigation, as a template would be.
 - **What it changed:** pages don't add their own switcher.
 
@@ -162,5 +170,3 @@ These set the direction for work that is not built yet.
 - **Chart library:** not chosen yet.
 - **Guest cleanup:** guests who never return stay in the `user` table. Options are a scheduled job that deletes old guests without data, or creating the guest only at the first watchlist action.
 - **Language detection:** first-time visitors with an Arabic browser are sent to `/ar`, which is next-intl's default. Whether to always start in English hasn't been decided.
-- **Visual theme:** the app uses shadcn's default theme for now.
-- **Arabic font:** Geist has no Arabic letters, so Arabic text uses a system font.
