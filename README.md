@@ -132,3 +132,5 @@ Three checks run on every pull request into `dev` or `main`:
 
 - [docs/decisions.md](docs/decisions.md): the decisions behind the project, with reasons
 - [CLAUDE.md](CLAUDE.md): detailed conventions and the design system, for AI agents and people
+- [docs/ai-workflow.md](docs/ai-workflow.md): how the project was built with AI, and where the AI was corrected
+- [.claude/skills/](.claude/skills/): skills for AI agents: `finalize` (ship a change through a pull request) and `add-owned-model` (add a new kind of user data)
