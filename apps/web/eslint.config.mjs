@@ -22,6 +22,20 @@ const eslintConfig = defineConfig([
       ],
     },
   },
+  {
+    files: ["**/*.{ts,tsx,js,jsx,mjs}"],
+    ignores: ["config/env/**", "prisma.config.ts"],
+    rules: {
+      "no-restricted-properties": [
+        "error",
+        {
+          object: "process",
+          property: "env",
+          message: "Read it from config/env instead.",
+        },
+      ],
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

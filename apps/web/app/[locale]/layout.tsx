@@ -1,4 +1,5 @@
 import { SessionProvider } from "@/components/session-provider";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { routing } from "@/i18n/routing";
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import type { Metadata, Viewport } from "next";
@@ -46,7 +47,9 @@ export default async function RootLayout({
       <body className="flex min-h-full flex-col">
         <NextIntlClientProvider>
           <DirectionProvider direction={direction}>
-            <SessionProvider>{children}</SessionProvider>
+            <TooltipProvider>
+              <SessionProvider>{children}</SessionProvider>
+            </TooltipProvider>
           </DirectionProvider>
         </NextIntlClientProvider>
       </body>

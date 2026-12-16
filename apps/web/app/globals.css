@@ -83,6 +83,9 @@
 
   --shadow-float: var(--float-shadow);
   --shadow-modal: var(--modal-shadow);
+
+  --animate-price-up: price-up var(--dur-4) var(--ease-out);
+  --animate-price-down: price-down var(--dur-4) var(--ease-out);
 }
 
 :root {
@@ -325,6 +328,20 @@
         rgba(255, 255, 255, 0.07) 0 1px,
         transparent 1px 22px
       );
+  }
+}
+
+@keyframes price-up {
+  from {
+    color: var(--success-strong);
+    background-color: var(--success-soft);
+  }
+}
+
+@keyframes price-down {
+  from {
+    color: var(--danger-strong);
+    background-color: var(--danger-soft);
   }
 }
 

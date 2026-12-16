@@ -5,7 +5,9 @@
   },
   "common": {
     "loading": "Loading",
-    "genericError": "Something went wrong. Try again."
+    "genericError": "Something went wrong. Try again.",
+    "retry": "Try again",
+    "errorTitle": "Something went wrong"
   },
   "languages": {
     "en": "English",
@@ -46,12 +48,56 @@
     "passwordMin": "Use at least {min, number} characters",
     "passwordMax": "Use at most {max, number} characters"
   },
-  "home": {
-    "nextLogo": "Next.js logo",
-    "vercelLogo": "Vercel logomark",
-    "title": "To get started, edit the <code>page.tsx</code> file.",
-    "description": "Looking for a starting point or more instructions? Head over to <templates>Templates</templates> or the <learning>Learning</learning> center.",
-    "deploy": "Deploy Now",
-    "docs": "Documentation"
+  "navigation": {
+    "menu": "Main menu",
+    "menuDescription": "Move between the pages of Tickr.",
+    "toggle": "Toggle menu",
+    "markets": "Markets"
+  },
+  "connection": {
+    "connecting": "Connecting",
+    "connected": "Live",
+    "disconnected": "Offline",
+    "banner": "Connection lost. Prices are paused and will resume once we reconnect.",
+    "unavailableTitle": "Prices are unavailable",
+    "unavailableDescription": "We can't reach the market right now. We'll keep trying, and prices will appear here once we connect."
+  },
+  "markets": {
+    "title": "Markets",
+    "description": "Follow prices as they move. Open a stock to see its history.",
+    "search": "Search by name or symbol",
+    "noResultsTitle": "No stocks found",
+    "noResultsDescription": "Nothing matches “{search}”. Try another name or symbol.",
+    "clearSearch": "Clear search"
+  },
+  "stocks": {
+    "stock": "Stock",
+    "pastDay": "Past 24 hours",
+    "price": "Price"
+  },
+  "stock": {
+    "period": "Chart period",
+    "periods": {
+      "1D": "Past 24 hours",
+      "1W": "Past week",
+      "1M": "Past month",
+      "3M": "Past 3 months",
+      "6M": "Past 6 months",
+      "1Y": "Past year",
+      "5Y": "Past 5 years"
+    },
+    "chartLabel": "Price history of {name}",
+    "open": "Start",
+    "high": "High",
+    "low": "Low",
+    "errorTitle": "The chart didn't load",
+    "errorDescription": "We couldn't get the price history. Try again in a moment.",
+    "emptyTitle": "No price history yet",
+    "emptyDescription": "There are no prices for this period."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "This page doesn't exist, or the stock isn't listed on Tickr.",
+    "home": "Go to markets"
   }
 }

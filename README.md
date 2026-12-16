@@ -1,16 +1,23 @@
 # Tickr
 
-A mini trading app: live stock prices, price history and a personal watchlist, in English and Arabic.
+A mini trading app: live stock prices, price history and a personal watchlist, in English and Arabic, light and dark.
 
-**Status:** accounts, guest sessions, both languages and the database are in place. The stock list, stock detail and watchlist are not built yet, so the home page is still a starter page.
+- **Markets:** every stock with its live price, its past 24 hours and a search.
+- **Stock page:** the live price and a chart for 1D, 1W, 1M, 3M, 6M, 1Y and 5Y.
+
+The watchlist isn't built yet.
+
+Prices are simulated on the server and reach the browser over a socket as they change.
 
 ## Stack
 
+- pnpm workspaces and TypeScript
 - Next.js 16 (App Router, Cache Components) and React 19
+- Socket.IO, in a standalone market server
 - PostgreSQL on Neon, through Prisma 7
 - Better Auth, with guest sessions
 - next-intl for English and Arabic (right to left)
-- Tailwind CSS 4 and shadcn/ui, themed with the Tessera design system
+- Tailwind CSS 4, shadcn/ui and Recharts, themed with the Tessera design system
 
 ## Run it locally
 
@@ -34,6 +41,7 @@ You need Node.js 22.12 or newer, [pnpm](https://pnpm.io/installation) and a Post
    | `DATABASE_URL_UNPOOLED` | Neon's direct connection string, used by migrations |
    | `BETTER_AUTH_SECRET` | A random secret, for example from `openssl rand -base64 32` |
    | `BETTER_AUTH_URL` | The app's URL: `http://localhost:3000` locally |
+   | `NEXT_PUBLIC_MARKET_URL` | The market server's URL. Defaults to `http://localhost:4000` |
    | `NEXT_PUBLIC_API_URL` | Not used yet; leave it empty |
 
    Use `.env`, not `.env.local`: the Prisma CLI doesn't read `.env.local`.
@@ -44,11 +52,15 @@ You need Node.js 22.12 or newer, [pnpm](https://pnpm.io/installation) and a Post
    pnpm db:deploy
    ```
 
-4. Start the app and open [http://localhost:3000](http://localhost:3000). The Arabic version is at [/ar](http://localhost:3000/ar).
+4. Start both apps and open [http://localhost:3000](http://localhost:3000). The Arabic version is at [/ar](http://localhost:3000/ar).
 
    ```bash
    pnpm dev
    ```
+
+The market server runs on port 4000 and needs no configuration locally. To change its port (`MARKET_PORT`) or the web addresses it accepts (`MARKET_WEB_ORIGINS`), copy `apps/market/.env.example` to `apps/market/.env`.
+
+In production, set `NEXT_PUBLIC_MARKET_URL` before the build, because Next.js puts it into the browser code, and add the web app's address to `MARKET_WEB_ORIGINS`.
 
 ## Commands
 
@@ -56,27 +68,40 @@ Run these from the repo root.
 
 | Command | What it does |
 | --- | --- |
-| `pnpm dev` | Start the development server |
+| `pnpm dev` | Start both apps in development |
 | `pnpm build` | Build for production |
-| `pnpm start` | Serve the production build |
-| `pnpm lint` | Run ESLint |
-| `pnpm typecheck` | Check types |
+| `pnpm start` | Run both apps in production mode |
+| `pnpm lint` | Run ESLint on every package |
+| `pnpm typecheck` | Check types in every package |
 | `pnpm db:migrate --name <name>` | Create and apply a migration in development |
 | `pnpm db:deploy` | Apply pending migrations |
 | `pnpm db:studio` | Browse the data |
 
 There are no automated tests yet.
 
-## Project structure
+## How it fits together
 
-The repo is a pnpm monorepo. The web app is in `apps/web/`, and these paths are inside it:
+```
+mock provider → provider interface → market server → Socket.IO → web app
+```
+
+The UI only knows the shared types and the socket, so a real data source can replace the mock without UI changes.
 
 | Path | Contents |
 | --- | --- |
-| `app/[locale]/` | Pages and the root layout |
-| `app/api/auth/` | Better Auth's handler |
+| `apps/web/` | The Next.js app |
+| `apps/market/` | The market server: provider interface, mock provider and Socket.IO events |
+| `packages/shared/` | Types, socket events, chart periods and the stock list, used by both apps |
+
+Inside `apps/web/`:
+
+| Path | Contents |
+| --- | --- |
+| `app/[locale]/(market)/` | Stock list and stock page |
+| `app/[locale]/(auth)/` | Login and signup |
+| `app/api/` | Route handlers |
 | `components/` | Shared components; shadcn/ui ones are in `components/ui/` |
-| `config/`, `hooks/` | Auth error mapping and shared React hooks |
+| `lib/market/` | The socket client |
 | `lib/dal/` | Data access layer: the only place that queries the database |
 | `schemas/` | Zod schemas for forms and queries, shared by client and server code |
 | `i18n/` | Language setup, with the English and Arabic text in `i18n/messages/` |

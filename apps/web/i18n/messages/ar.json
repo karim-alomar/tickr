@@ -5,7 +5,9 @@
   },
   "common": {
     "loading": "جارٍ التحميل",
-    "genericError": "حدث خطأ ما. حاول مرة أخرى."
+    "genericError": "حدث خطأ ما. حاول مرة أخرى.",
+    "retry": "حاول مرة أخرى",
+    "errorTitle": "حدث خطأ ما"
   },
   "languages": {
     "en": "English",
@@ -46,12 +48,56 @@
     "passwordMin": "يجب ألا يقل عدد الأحرف عن {min, number}",
     "passwordMax": "يجب ألا يزيد عدد الأحرف على {max, number}"
   },
-  "home": {
-    "nextLogo": "شعار Next.js",
-    "vercelLogo": "شعار Vercel",
-    "title": "للبدء، عدّل الملف <code>page.tsx</code>.",
-    "description": "هل تبحث عن نقطة بداية أو مزيد من الإرشادات؟ انتقل إلى <templates>القوالب</templates> أو مركز <learning>التعلّم</learning>.",
-    "deploy": "انشر الآن",
-    "docs": "التوثيق"
+  "navigation": {
+    "menu": "القائمة الرئيسية",
+    "menuDescription": "تنقّل بين صفحات Tickr.",
+    "toggle": "إظهار القائمة أو إخفاؤها",
+    "markets": "الأسواق"
+  },
+  "connection": {
+    "connecting": "جارٍ الاتصال",
+    "connected": "مباشر",
+    "disconnected": "غير متصل",
+    "banner": "انقطع الاتصال. توقّف تحديث الأسعار وسيُستأنف عند عودة الاتصال.",
+    "unavailableTitle": "الأسعار غير متاحة",
+    "unavailableDescription": "يتعذّر الوصول إلى السوق الآن. سنواصل المحاولة وستظهر الأسعار هنا عند الاتصال."
+  },
+  "markets": {
+    "title": "الأسواق",
+    "description": "تابع الأسعار لحظة بلحظة. افتح سهمًا لترى سجل أسعاره.",
+    "search": "ابحث بالاسم أو الرمز",
+    "noResultsTitle": "لا توجد أسهم مطابقة",
+    "noResultsDescription": "لا شيء يطابق «{search}». جرّب اسمًا أو رمزًا آخر.",
+    "clearSearch": "مسح البحث"
+  },
+  "stocks": {
+    "stock": "السهم",
+    "pastDay": "آخر 24 ساعة",
+    "price": "السعر"
+  },
+  "stock": {
+    "period": "فترة الرسم البياني",
+    "periods": {
+      "1D": "آخر 24 ساعة",
+      "1W": "آخر أسبوع",
+      "1M": "آخر شهر",
+      "3M": "آخر 3 أشهر",
+      "6M": "آخر 6 أشهر",
+      "1Y": "آخر سنة",
+      "5Y": "آخر 5 سنوات"
+    },
+    "chartLabel": "سجل أسعار {name}",
+    "open": "البداية",
+    "high": "الأعلى",
+    "low": "الأدنى",
+    "errorTitle": "تعذّر تحميل الرسم البياني",
+    "errorDescription": "لم نتمكن من جلب سجل الأسعار. حاول مرة أخرى بعد قليل.",
+    "emptyTitle": "لا يوجد سجل أسعار بعد",
+    "emptyDescription": "لا توجد أسعار لهذه الفترة."
+  },
+  "notFound": {
+    "title": "الصفحة غير موجودة",
+    "description": "هذه الصفحة غير موجودة، أو أن السهم غير مدرج في Tickr.",
+    "home": "الذهاب إلى الأسواق"
   }
 }

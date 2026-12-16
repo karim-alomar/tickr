@@ -1,5 +1,6 @@
-import { PrismaNeon } from "@prisma/adapter-neon";
+import { serverEnv } from "@/config/env/server";
 import { PrismaClient } from "@/prisma/generated/client";
+import { PrismaNeon } from "@prisma/adapter-neon";
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
@@ -7,13 +8,13 @@ const globalForPrisma = globalThis as unknown as {
 
 function createPrismaClient() {
   const adapter = new PrismaNeon({
-    connectionString: process.env.DATABASE_URL,
+    connectionString: serverEnv.DATABASE_URL,
   });
   return new PrismaClient({ adapter });
 }
 
 export const prisma = globalForPrisma.prisma ?? createPrismaClient();
 
-if (process.env.NODE_ENV !== "production") {
+if (serverEnv.NODE_ENV !== "production") {
   globalForPrisma.prisma = prisma;
 }

@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   typedRoutes: true,
+  transpilePackages: ["@tickr/shared"],
   turbopack: {
     rules: {
       "*.css": {
