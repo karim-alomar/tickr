@@ -1,6 +1,6 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
-import { mergeGuestSchema } from "./schema";
+import { mergeGuestSchema } from "@/schemas/user";
 
 export async function mergeGuestIntoUser(
   guestId: string,

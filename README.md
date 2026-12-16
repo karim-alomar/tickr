@@ -1,36 +1,102 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Tickr
 
-## Getting Started
+A mini trading app: live stock prices, price history and a personal watchlist, in English and Arabic.
 
-First, run the development server:
+**Status:** accounts, guest sessions, both languages and the database are in place. The stock list, stock detail and watchlist are not built yet, so the home page is still a starter page.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Stack
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- Next.js 16 (App Router, Cache Components) and React 19
+- PostgreSQL on Neon, through Prisma 7
+- Better Auth, with guest sessions
+- next-intl for English and Arabic (right to left)
+- Tailwind CSS 4 and shadcn/ui
 
-You can start editing the page by modifying `app/[locale]/page.tsx`. The page auto-updates as you edit the file.
+## Run it locally
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+You need Node.js 22.12 or newer, [pnpm](https://pnpm.io/installation) and a PostgreSQL database on [Neon](https://neon.com).
 
-## Learn More
+1. Install the dependencies. This also generates the Prisma client.
 
-To learn more about Next.js, take a look at the following resources:
+   ```bash
+   pnpm install
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+2. Copy the example environment file, then fill in the values below.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+   ```bash
+   cp .env.example .env
+   ```
 
-## Deploy on Vercel
+   | Variable | Value |
+   | --- | --- |
+   | `DATABASE_URL` | Neon's pooled connection string, used by the app |
+   | `DATABASE_URL_UNPOOLED` | Neon's direct connection string, used by migrations |
+   | `BETTER_AUTH_SECRET` | A random secret, for example from `openssl rand -base64 32` |
+   | `BETTER_AUTH_URL` | The app's URL: `http://localhost:3000` locally |
+   | `NEXT_PUBLIC_API_URL` | Not used yet; leave it empty |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+   Use `.env`, not `.env.local`: the Prisma CLI doesn't read `.env.local`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+3. Create the database tables.
+
+   ```bash
+   pnpm db:deploy
+   ```
+
+4. Start the app and open [http://localhost:3000](http://localhost:3000). The Arabic version is at [/ar](http://localhost:3000/ar).
+
+   ```bash
+   pnpm dev
+   ```
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `pnpm dev` | Start the development server |
+| `pnpm build` | Build for production |
+| `pnpm start` | Serve the production build |
+| `pnpm lint` | Run ESLint |
+| `pnpm exec next typegen && pnpm exec tsc --noEmit` | Check types |
+| `pnpm db:migrate --name <name>` | Create and apply a migration in development |
+| `pnpm db:deploy` | Apply pending migrations |
+| `pnpm db:studio` | Browse the data |
+
+There are no automated tests yet.
+
+## Project structure
+
+| Path | Contents |
+| --- | --- |
+| `app/[locale]/` | Pages and the root layout |
+| `app/api/auth/` | Better Auth's handler |
+| `components/` | Shared components; shadcn/ui ones are in `components/ui/` |
+| `config/`, `hooks/` | Auth error mapping and shared React hooks |
+| `lib/dal/` | Data access layer: the only place that queries the database |
+| `schemas/` | Zod schemas for forms and queries, shared by client and server code |
+| `i18n/`, `messages/` | Language setup and the English and Arabic text |
+| `routes/` | Page paths |
+| `prisma/` | Database schema and migrations |
+| `proxy.ts` | Redirects for logged-in users, and language routing |
+
+## Contributing
+
+Every change goes feature branch → `dev` → `main`:
+
+1. Create a branch from an up-to-date `dev`.
+2. Open a pull request into `dev`.
+3. To release, open a pull request from `dev` into `main` and merge it with a merge commit.
+
+Three checks run on every pull request into `dev` or `main`:
+
+| Check | Fails when |
+| --- | --- |
+| `code-checks` | Lint, the type check or the production build fails |
+| `trivy` | A dependency has a HIGH or CRITICAL vulnerability with a fix available, or a secret was committed |
+| `branch-flow` | A pull request into `main` doesn't come from `dev` |
+
+## More documentation
+
+- [docs/decisions.md](docs/decisions.md): the decisions behind the project, with reasons
+- [CLAUDE.md](CLAUDE.md): detailed conventions, for AI agents and people
