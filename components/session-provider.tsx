@@ -1,6 +1,5 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import {
   createContext,
   type ReactNode,
@@ -8,10 +7,10 @@ import {
   use,
   useEffect,
 } from "react";
+import { usePathname } from "@/i18n/navigation";
 import { authClient } from "@/lib/auth-client";
 import { startGuestSession } from "@/lib/guest-session";
-
-const AUTH_PATHS = ["/login", "/signup"];
+import { AUTH_ROUTES } from "@/routes";
 
 type SessionState = Pick<
   ReturnType<typeof authClient.useSession>,
@@ -28,7 +27,7 @@ export function useSession() {
 
 function GuestSession() {
   const { data: session, isPending, error } = useSession();
-  const isAuthPage = AUTH_PATHS.includes(usePathname());
+  const isAuthPage = AUTH_ROUTES.includes(usePathname());
   const needsGuest = !isPending && !error && !session && !isAuthPage;
 
   useEffect(() => {

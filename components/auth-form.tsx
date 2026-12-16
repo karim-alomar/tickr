@@ -9,19 +9,33 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { FieldDescription } from "@/components/ui/field";
+import { useAuthErrorMessage } from "@/hooks/use-auth-error-message";
+import { Link } from "@/i18n/navigation";
 import { authClient } from "@/lib/auth-client";
 import { guestSessionSettled } from "@/lib/guest-session";
-import { type AuthValues, loginSchema, signupSchema } from "@/schema/auth";
+import { ROUTES } from "@/routes";
+import {
+  type AuthValues,
+  createLoginSchema,
+  createSignupSchema,
+} from "@/lib/dal/auth";
 import { zodResolver } from "@hookform/resolvers/zod";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useForm } from "react-hook-form";
 
 export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const isSignup = mode === "signup";
-  const title = isSignup ? "Create an account" : "Log in";
+  const t = useTranslations("auth");
+  const tValidation = useTranslations("validation");
+  const getAuthErrorMessage = useAuthErrorMessage();
+  const title = t(isSignup ? "signupTitle" : "loginTitle");
 
   const form = useForm<AuthValues>({
-    resolver: zodResolver(isSignup ? signupSchema : loginSchema),
+    resolver: zodResolver(
+      isSignup
+        ? createSignupSchema(tValidation)
+        : createLoginSchema(tValidation),
+    ),
     defaultValues: { name: "", email: "", password: "" },
   });
   const { isSubmitting } = form.formState;
@@ -32,9 +46,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
       ? await authClient.signUp.email({ name, email, password })
       : await authClient.signIn.email({ email, password });
     if (error) {
-      form.setError("root", {
-        message: error.message || "Something went wrong. Try again.",
-      });
+      form.setError("root", { message: getAuthErrorMessage(error) });
       return;
     }
     window.location.reload();
@@ -46,9 +58,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         <CardTitle>
           <h1>{title}</h1>
         </CardTitle>
-        <CardDescription>
-          What you did as a guest moves to your account.
-        </CardDescription>
+        <CardDescription>{t("description")}</CardDescription>
       </CardHeader>
       <CardContent>
         <Form
@@ -58,29 +68,32 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
           isPending={isSubmitting}
           footer={
             <FieldDescription className="text-center">
-              {isSignup ? "Already have an account? " : "New here? "}
-              <Link href={isSignup ? "/login" : "/signup"}>
-                {isSignup ? "Log in" : "Create an account"}
-              </Link>
+              {t.rich(isSignup ? "signupFooter" : "loginFooter", {
+                link: (chunks) => (
+                  <Link href={isSignup ? ROUTES.login : ROUTES.signup}>
+                    {chunks}
+                  </Link>
+                ),
+              })}
             </FieldDescription>
           }
         >
           {isSignup && (
             <FormInput<AuthValues>
               name="name"
-              label="Name"
+              label={t("name")}
               autoComplete="name"
             />
           )}
           <FormInput<AuthValues>
             name="email"
-            label="Email"
+            label={t("email")}
             type="email"
             autoComplete="email"
           />
           <FormInput<AuthValues>
             name="password"
-            label="Password"
+            label={t("password")}
             type="password"
             autoComplete={isSignup ? "new-password" : "current-password"}
           />

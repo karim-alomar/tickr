@@ -1,0 +1,54 @@
+{
+  "common": {
+    "loading": "جارٍ التحميل",
+    "genericError": "حدث خطأ ما. حاول مرة أخرى."
+  },
+  "languages": {
+    "en": "English",
+    "ar": "العربية"
+  },
+  "account": {
+    "guest": "زائر",
+    "logIn": "تسجيل الدخول",
+    "logOut": "تسجيل الخروج"
+  },
+  "auth": {
+    "loginTitle": "تسجيل الدخول",
+    "signupTitle": "إنشاء حساب",
+    "description": "كل ما فعلته كزائر سينتقل إلى حسابك.",
+    "name": "الاسم",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "loginFooter": "مستخدم جديد؟ <link>أنشئ حسابًا</link>",
+    "signupFooter": "لديك حساب بالفعل؟ <link>سجّل الدخول</link>"
+  },
+  "authErrors": {
+    "unknown": "حدث خطأ ما. حاول مرة أخرى.",
+    "invalidEmailOrPassword": "البريد الإلكتروني أو كلمة المرور غير صحيحة",
+    "userAlreadyExists": "هذا الحساب موجود بالفعل. استخدم بريدًا إلكترونيًا آخر.",
+    "invalidEmail": "يرجى إدخال بريد إلكتروني صالح.",
+    "invalidPassword": "كلمة المرور غير صحيحة.",
+    "passwordTooShort": "كلمة المرور قصيرة جداً.",
+    "passwordTooLong": "كلمة المرور طويلة جداً.",
+    "failedToCreateUser": "تعذّر إنشاء حسابك. يرجى المحاولة مرة أخرى.",
+    "failedToCreateSession": "تعذّر تسجيل دخولك. يرجى المحاولة مرة أخرى.",
+    "crossSiteLoginBlocked": "تم حظر طلب تسجيل الدخول هذا لأسباب أمنية. يرجى المحاولة من صفحة تسجيل الدخول.",
+    "invalidOrigin": "وصل هذا الطلب من مصدر غير معروف.",
+    "rateLimited": "محاولات كثيرة. يرجى المحاولة لاحقًا."
+  },
+  "validation": {
+    "email": "أدخل بريدًا إلكترونيًا صحيحًا",
+    "nameRequired": "أدخل اسمك",
+    "passwordRequired": "أدخل كلمة المرور",
+    "passwordMin": "يجب ألا يقل عدد الأحرف عن {min, number}",
+    "passwordMax": "يجب ألا يزيد عدد الأحرف على {max, number}"
+  },
+  "home": {
+    "nextLogo": "شعار Next.js",
+    "vercelLogo": "شعار Vercel",
+    "title": "للبدء، عدّل الملف <code>page.tsx</code>.",
+    "description": "هل تبحث عن نقطة بداية أو مزيد من الإرشادات؟ انتقل إلى <templates>القوالب</templates> أو مركز <learning>التعلّم</learning>.",
+    "deploy": "انشر الآن",
+    "docs": "التوثيق"
+  }
+}

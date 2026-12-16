@@ -1,12 +1,15 @@
 "use client";
 
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useSession } from "@/components/session-provider";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Link } from "@/i18n/navigation";
 import { authClient } from "@/lib/auth-client";
+import { ROUTES } from "@/routes";
 
 export function AccountNav() {
+  const t = useTranslations("account");
   const { data: session, isPending } = useSession();
 
   if (isPending) {
@@ -23,7 +26,7 @@ export function AccountNav() {
       <div className="flex items-center gap-3 text-sm">
         <span>{session.user.name}</span>
         <Button variant="outline" onClick={() => authClient.signOut()}>
-          Log out
+          {t("logOut")}
         </Button>
       </div>
     );
@@ -31,9 +34,9 @@ export function AccountNav() {
 
   return (
     <div className="flex items-center gap-3 text-sm">
-      {session && <span className="text-muted-foreground">Guest</span>}
-      <Link href="/login" className={buttonVariants()}>
-        Log in
+      {session && <span className="text-muted-foreground">{t("guest")}</span>}
+      <Link href={ROUTES.login} className={buttonVariants()}>
+        {t("logIn")}
       </Link>
     </div>
   );
