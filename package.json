@@ -1,0 +1,24 @@
+{
+  "name": "tickr",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel --filter \"./apps/*\" dev",
+    "build": "pnpm -r build",
+    "start": "pnpm -r --parallel --filter \"./apps/*\" start",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "db:migrate": "pnpm --filter @tickr/web db:migrate",
+    "db:deploy": "pnpm --filter @tickr/web db:deploy",
+    "db:studio": "pnpm --filter @tickr/web db:studio"
+  },
+  "packageManager": "pnpm@12.15.0",
+  "devDependencies": {
+    "eslint": "^10.17.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "8.76.0"
+  }
+}

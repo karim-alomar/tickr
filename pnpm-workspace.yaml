@@ -1,0 +1,13 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+allowBuilds:
+  "@parcel/watcher": false
+  "@prisma/engines": true
+  "@swc/core": false
+  esbuild: false
+  prisma: false
+  sharp: false
+  unrs-resolver: false
+overrides:
+  effect@3: 3.22.6

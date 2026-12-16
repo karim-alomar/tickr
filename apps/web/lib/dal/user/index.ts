@@ -1,0 +1,1 @@
+export { mergeGuestIntoUser } from "./user";
