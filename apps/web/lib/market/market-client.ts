@@ -1,0 +1,107 @@
+import type {
+  ClientToServerEvents,
+  HistoryRequest,
+  PricePoint,
+  Quote,
+  ServerToClientEvents,
+  StockSymbol,
+} from "@tickr/shared";
+import { io, type Socket } from "socket.io-client";
+
+const HISTORY_TIMEOUT = 8_000;
+const RECONNECT_DELAY = 3_000;
+
+type MarketSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
+
+export type MarketStatus = "connecting" | "connected" | "disconnected";
+
+export type LiveQuote = Quote & { direction: "up" | "down" | null };
+
+export type MarketClient = ReturnType<typeof createMarketClient>;
+
+export function createMarketClient(url: string) {
+  let socket: MarketSocket | null = null;
+  let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
+  let status: MarketStatus = "connecting";
+  const quotes = new Map<StockSymbol, LiveQuote>();
+  const trends = new Map<StockSymbol, readonly number[]>();
+  const listeners = new Set<() => void>();
+
+  function notify() {
+    for (const listener of listeners) listener();
+  }
+
+  function setStatus(next: MarketStatus) {
+    if (status === next) return;
+    status = next;
+    notify();
+  }
+
+  function saveQuote(quote: Quote) {
+    const previous = quotes.get(quote.symbol);
+    const difference = previous ? quote.price - previous.price : 0;
+    const direction = difference === 0 ? null : difference > 0 ? "up" : "down";
+    quotes.set(quote.symbol, { ...quote, direction });
+  }
+
+  function connect() {
+    if (socket) return;
+    const current: MarketSocket = io(url, {
+      reconnectionDelayMax: RECONNECT_DELAY,
+    });
+    socket = current;
+
+    current.on("connect", () => setStatus("connected"));
+    current.on("connect_error", () => setStatus("disconnected"));
+    current.on("disconnect", (reason) => {
+      setStatus("disconnected");
+      if (reason === "io server disconnect") {
+        reconnectTimer = setTimeout(() => current.connect(), RECONNECT_DELAY);
+      }
+    });
+    current.on("market:snapshot", (snapshot) => {
+      snapshot.quotes.forEach(saveQuote);
+      for (const { symbol } of snapshot.quotes) {
+        trends.set(symbol, snapshot.trends[symbol]);
+      }
+      notify();
+    });
+    current.on("market:quotes", (changed) => {
+      changed.forEach(saveQuote);
+      notify();
+    });
+  }
+
+  function disconnect() {
+    clearTimeout(reconnectTimer);
+    socket?.removeAllListeners();
+    socket?.disconnect();
+    socket = null;
+    status = "connecting";
+  }
+
+  async function getHistory(request: HistoryRequest): Promise<PricePoint[]> {
+    if (!socket) throw new Error("The market client is not connected");
+    const response = await socket
+      .timeout(HISTORY_TIMEOUT)
+      .emitWithAck("market:history", request);
+    if (!response.ok) throw new Error(`Price history failed: ${response.error}`);
+    return response.points;
+  }
+
+  return {
+    connect,
+    disconnect,
+    getHistory,
+    getStatus: () => status,
+    getQuote: (symbol: StockSymbol) => quotes.get(symbol) ?? null,
+    getTrend: (symbol: StockSymbol) => trends.get(symbol) ?? null,
+    hasQuotes: () => quotes.size > 0,
+    subscribe(listener: () => void) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  };
+}

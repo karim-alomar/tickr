@@ -22,18 +22,18 @@ Trading features (buying, selling, portfolios) are out of scope; add them only w
 - Market data comes through a provider interface, currently backed by a mock provider. The UI never depends on the mock, so a real provider can replace it without UI changes.
 - A stock's live price always matches the last point of its chart.
 - Every view handles loading, empty, error and disconnected states, in both languages and both color schemes.
-- The chart library isn't chosen yet; propose one to the user before adding it.
+- Charts use the shadcn Chart component (Recharts). Don't add a second chart library.
 - Record notable decisions in `docs/decisions.md` in the same change: the decision, why, and what it changed. Read the entry before changing something it covers; if a decision is replaced, update its entry and say what replaced it.
 - When setup changes (env vars, commands, services), update the README's run instructions in the same change.
 - AI rules that shape the work live in this repo, not in personal settings. Never commit secrets or personal paths.
 
 ### Repository layout
 
-A pnpm monorepo. The market server and the shared package don't exist yet:
+A pnpm monorepo:
 
 - `apps/web` (`@tickr/web`): the Next.js app.
-- `apps/market`: the market server (Socket.IO, price simulator, price history).
-- `packages/shared` (`@tickr/shared`): types, socket events and the stock list, used by both apps.
+- `apps/market` (`@tickr/market`): the market server (Socket.IO, price simulator, price history).
+- `packages/shared` (`@tickr/shared`): types, socket events, periods and the stock list, used by both apps. It is TypeScript source with no build step.
 
 Shared code goes in `packages/`, never copied between apps. Unless a path starts with `apps/`, `packages/`, `docs/` or `.github/`, or names a file at the repo root, paths in this file are inside `apps/web`.
 
@@ -42,9 +42,9 @@ Shared code goes in `packages/`, never copied between apps. Unless a path starts
 Use pnpm only (pinned through `packageManager`). Run these from the repo root:
 
 ```bash
-pnpm dev                # every app: web on http://localhost:3000
+pnpm dev                # both apps: web on http://localhost:3000, market on port 4000
 pnpm build              # production build
-pnpm start              # run every app in production mode
+pnpm start              # run both apps in production mode
 pnpm lint               # ESLint on every package
 pnpm typecheck          # type check every package
 pnpm --filter @tickr/web lint proxy.ts  # ESLint on one file
@@ -62,7 +62,25 @@ No test runner is set up yet.
 
 ## Architecture
 
-Every page lives under `app/[locale]/`, whose `layout.tsx` is the root layout. Tickr's home page (`app/[locale]/page.tsx`) is still the `create-next-app` starter, plus an account header. `(auth)` holds `/login` and `/signup`, and `app/api/auth/[...all]` is Better Auth's handler. The `@/*` import alias maps to `apps/web`, not to a `src/` directory.
+Every page lives under `app/[locale]/`, whose `layout.tsx` is the root layout. `(market)` holds the stock list (`/`) and `/stocks/[symbol]`, inside the sidebar layout; `(auth)` holds `/login` and `/signup`. `app/api/auth/[...all]` is Better Auth's handler. The `@/*` import alias maps to `apps/web`, not to a `src/` directory.
+
+### Live market data
+
+- `apps/market/src/providers/provider.ts` is the provider interface and `providers/mock/` the only implementation. `apps/market/src/index.ts` picks the provider, so a real one is swapped in there.
+- On connection the server sends `market:snapshot`, then `market:quotes` with only the stocks that changed. The web app asks for a chart with `market:history`, which replies on the same socket.
+- `MarketProvider` in `app/[locale]/(market)/layout.tsx` owns the one socket. Read prices with `useQuote`, `useTrend` and `useMarketStatus` from `@/components/market/market-provider`, and charts with `usePriceHistory`. Never open another socket.
+- `appendPrice` in `@tickr/shared` adds a price to a chart, on the server and in the browser. Always use it, so the chart's last point stays equal to the live price.
+- Format prices, changes and dates with `useMarketFormat()`. Prices look the same in both languages (`$262.40`), and charts always run left to right.
+
+### Environment variables
+
+Each app reads its variables in one place, and the rest of the code imports the typed object. ESLint (`no-restricted-properties`) rejects `process.env` anywhere else.
+
+- `apps/market/src/env.ts` exports `env`. `config/env/server.ts` exports `serverEnv`, for server code only. `config/env/client.ts` exports `clientEnv`, for `NEXT_PUBLIC_` variables.
+- `env` and `serverEnv` are checked with zod when they are first imported, so a missing or invalid value fails with its name. Their schemas stay in these files, not in `schemas/`.
+- In `config/env/client.ts`, write each `process.env.NEXT_PUBLIC_<NAME>` out in full: Next.js replaces that exact text at build time, so reading it dynamically gives `undefined` in the browser.
+- `prisma.config.ts` is the one exception: it must still load when its variable is missing. Better Auth reads its own `BETTER_AUTH_*` variables.
+- Add every new variable to the app's `.env.example` too.
 
 ### Cache Components is on
 
@@ -128,7 +146,8 @@ All UI, now and in the future, follows the Tessera design system: a teal primary
 - **Contrast:** on a `-soft` background, use the matching `-strong` text (`bg-success-soft text-success-strong`). Text on `bg-primary` is `text-primary-foreground`, not white. White text goes on `bg-primary-deep`.
 - **Shape:** `rounded-control` (buttons, fields), `rounded-surface` (cards), `rounded-tile` (small tiles), `rounded-full` (pills). Shadows are `shadow-float` and `shadow-modal` only.
 - **Type:** Readex Pro, which covers Arabic and Latin. Use `.num` for prices and `.eyebrow` for column labels.
-- **Patterns:** `.dot-backdrop` behind page headings, `.weave` on `bg-primary-deep` panels.
+- **Patterns:** `.dot-backdrop` behind page headings, `.weave` on `bg-primary-deep` panels, a dotted fill under charts.
+- **Reuse first:** `StateMessage` (empty and error states), `PageHeading`, `StockTile`, `LivePrice`, `PriceChange`, `Sparkline`, `StockList`. Company logos aren't used; `StockTile` shows the first letter.
 - Check every new screen in English and Arabic, light and dark, and at phone width.
 
 #### Setup
@@ -141,7 +160,7 @@ shadcn/ui components (Base UI, `base-nova` style) live in `components/ui/`. Add 
 
 Build forms with `Form` and `FormInput` from `@/components/form`: `Form` shows the spinner, disables the submit button and displays the root error. Pass `isPending` to keep the spinner during navigation.
 
-All zod schemas, for forms and queries, live in `schemas/<domain>.ts`, shared by client and server code; never in `components/` or `lib/dal/`. Keep them pure: only zod and types, no imports from `lib/dal`, `lib/prisma` or `server-only`, and no database checks inside a schema (do those in the DAL or the action). Form messages are translated, so export a function that takes the `validation` translator (such as `createLoginSchema(t)` in `schemas/auth.ts`).
+All zod schemas, for forms and queries, live in `schemas/<domain>.ts`, shared by client and server code; never in `components/` or `lib/dal/`. Keep them pure: only zod, types and constants from `@tickr/shared`, no imports from `lib/dal`, `lib/prisma` or `server-only`, and no database checks inside a schema (do those in the DAL or the action). Form messages are translated, so export a function that takes the `validation` translator (such as `createLoginSchema(t)` in `schemas/auth.ts`).
 
 Don't add code comments on your own; write them only when the user asks. Leave existing and generated comments as they are.
 

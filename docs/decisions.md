@@ -4,8 +4,6 @@ The notable decisions behind Tickr: what was decided, why, and what it changed. 
 
 ## Product
 
-These set the direction for work that is not built yet.
-
 ### Live prices go over a socket
 
 - **Decision:** send live prices with Socket.IO, from a standalone market server. Never poll.
@@ -14,7 +12,7 @@ These set the direction for work that is not built yet.
 
 ### A pnpm monorepo
 
-- **Decision:** one repository with pnpm workspaces: `apps/web` (the Next.js app), `apps/market` (the market server) and `packages/shared` (types, socket events and the stock list). The web app has moved; the market server and the shared package come next.
+- **Decision:** one repository with pnpm workspaces: `apps/web` (the Next.js app), `apps/market` (the market server) and `packages/shared` (types, socket events and the stock list).
 - **Why:** the two apps must agree on the shape of prices and socket events. With one shared package, a change on one side that breaks the other fails the type check at once, instead of two copies drifting apart. Each app keeps its own dependencies and is deployed on its own.
 - **What it changes:** shared code goes in `packages/`, never copied between apps. `apps/web` lists `@tickr/shared` in `transpilePackages`. Turborepo isn't used: pnpm workspaces are enough at this size, and it can be added if builds get slow. Paths elsewhere in this file, such as `lib/dal/` or `proxy.ts`, are inside `apps/web`.
 
@@ -22,7 +20,13 @@ These set the direction for work that is not built yet.
 
 - **Decision:** the app reads market data through an interface, with a mock provider behind it for now.
 - **Why:** a real provider can replace the mock without touching the UI.
-- **What it changes:** the UI never imports the mock. Every provider must keep a stock's live price equal to the last point of its chart.
+- **What it changes:** the UI never imports the mock. Every provider must keep a stock's live price equal to the last point of its chart. The interface is in `apps/market/src/providers/provider.ts`.
+
+### Price history comes over the socket
+
+- **Decision:** the web app asks for a chart with a `market:history` event and gets the points back as the reply, on the same connection as the live prices.
+- **Why:** the browser needs one connection for all market data, with one disconnected state.
+- **What it changed:** the server and the browser add prices to a chart with the same function, `appendPrice` in `@tickr/shared`. Reconnecting loads the chart again.
 
 ### No trading features
 
@@ -38,6 +42,12 @@ These set the direction for work that is not built yet.
 - **Why:** a page can show its static part at once while live data streams in, and nothing is cached unless the code asks for it.
 - **What it changed:** components that read uncached data or cookies need a `<Suspense>` boundary. `app/[locale]/layout.tsx` must keep `generateStaticParams`, or every page fails.
 
+### Environment variables in one place per app
+
+- **Decision:** each app reads its environment variables in one place and shares them as a typed object: `apps/market/src/env.ts`, and `config/env/server.ts` and `config/env/client.ts` in the web app.
+- **Why:** names and defaults were spread across files, and a missing value only showed up later as an unrelated error. The web app has two files so that server values, such as the database URL, can't be imported into browser code.
+- **What it changed:** the market server and the web app's server code check their variables with zod and fail with a clear message. The market server now depends on zod. ESLint rejects `process.env` elsewhere, except in `prisma.config.ts`, which must load without its variable so that `prisma generate` works on a fresh clone.
+
 ### Prisma 7, not 8
 
 - **Decision:** stay on Prisma 7, with `prisma`, `@prisma/client` and `@prisma/adapter-neon` at the same version (PR #2).
@@ -48,7 +58,7 @@ These set the direction for work that is not built yet.
 
 - **Decision:** the app uses `DATABASE_URL` (pooled) and the Prisma CLI uses `DATABASE_URL_UNPOOLED` (direct) (PR #2).
 - **Why:** migrations should not go through Neon's connection pooler.
-- **What it changed:** both variables are needed in `.env`. `prisma.config.ts` reads the direct one and `lib/prisma.ts` the pooled one.
+- **What it changed:** both variables are needed in `.env`. `prisma.config.ts` reads the direct one and `lib/prisma.ts` the pooled one, through `serverEnv`.
 
 ### Data access layer
 
@@ -112,7 +122,7 @@ These set the direction for work that is not built yet.
 
 - **Decision:** every zod schema, for forms and queries, lives in `schemas/<domain>.ts`. PR #3 had them in `schema/`, and PR #4 moved them into the DAL; this moved them out again.
 - **Why:** inside the DAL, client components had to import from server code, so the DAL needed an exception for its schema files and its barrels couldn't export server-only functions. In a shared folder, the same schema checks a form in the browser and its action on the server, and the DAL is server-only with no exceptions.
-- **What it changed:** `lib/dal/auth/schema.ts` became `schemas/auth.ts`, and `lib/dal/user/schema.ts` became `schemas/user.ts`. Schemas stay pure: only zod and types, no imports from `lib/dal`, `lib/prisma` or `server-only`, and no database checks.
+- **What it changed:** `lib/dal/auth/schema.ts` became `schemas/auth.ts`, and `lib/dal/user/schema.ts` became `schemas/user.ts`. Schemas stay pure: only zod, types and constants from `@tickr/shared`, no imports from `lib/dal`, `lib/prisma` or `server-only`, and no database checks.
 
 ## Design
 
@@ -121,6 +131,24 @@ These set the direction for work that is not built yet.
 - **Decision:** all UI uses Tessera, the design system from our boilerplate project: teal, amber, cool greys and Readex Pro. It replaced shadcn's default theme and Geist.
 - **Why:** one set of tokens keeps every screen consistent, in light and dark. Geist has no Arabic letters; Readex Pro covers Arabic and Latin, so both languages share one typeface.
 - **What it changed:** only the tokens were brought over, not the components: the boilerplate uses Radix and this app uses Base UI. Dark mode follows the system setting, so there is no theme switch. The rules are in `CLAUDE.md` under "Design system: Tessera".
+
+### Recharts for charts
+
+- **Decision:** draw price charts with shadcn's Chart component, which uses Recharts. TradingView's lightweight-charts was the alternative.
+- **Why:** it draws SVG, so colors come straight from the Tessera tokens and follow light and dark mode. Charts have fewer than 300 points, so a faster canvas library isn't needed.
+- **What it changed:** the small charts in the stock list are plain SVG, because a full chart per row would be wasteful.
+
+### Charts and prices look the same in Arabic
+
+- **Decision:** charts run left to right in both languages, and prices use Western digits with the dollar sign first.
+- **Why:** prices line up with the Latin stock symbols, and a chart has the same shape in both languages.
+- **What it changed:** components format through `useMarketFormat()`. Dates and labels are still translated.
+
+### Letters instead of company logos
+
+- **Decision:** each stock shows a tile with its first letter.
+- **Why:** logos are trademarks and would need an outside source.
+- **What it changed:** every stock in the list gets a tile, with no image to add.
 
 ## Languages
 
@@ -132,7 +160,7 @@ These set the direction for work that is not built yet.
 
 ### The language switcher is in the layout
 
-- **Decision:** put the switcher in the layouts, not in each page. PR #4 had it in the root layout; it is now in the header of the `(auth)` layout, which has its own design. The starter home page shows it until it gets a layout of its own.
+- **Decision:** put the switcher in the layouts, not in each page. PR #4 had it in the root layout; it is now in the headers of the `(market)` and `(auth)` layouts, which have different designs.
 - **Why:** every page gets it, including new ones. A layout isn't rebuilt on each navigation, as a template would be.
 - **What it changed:** pages don't add their own switcher.
 
@@ -167,6 +195,6 @@ These set the direction for work that is not built yet.
 
 ## Still open
 
-- **Chart library:** not chosen yet.
 - **Guest cleanup:** guests who never return stay in the `user` table. Options are a scheduled job that deletes old guests without data, or creating the guest only at the first watchlist action.
 - **Language detection:** first-time visitors with an Arabic browser are sent to `/ar`, which is next-intl's default. Whether to always start in English hasn't been decided.
+- **Unknown stocks:** `/stocks/<unknown>` shows the not-found page but answers with status 200, because the page starts streaming before the symbol is checked.
