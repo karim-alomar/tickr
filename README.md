@@ -25,7 +25,7 @@ You need Node.js 22.12 or newer, [pnpm](https://pnpm.io/installation) and a Post
 2. Copy the example environment file, then fill in the values below.
 
    ```bash
-   cp .env.example .env
+   cp apps/web/.env.example apps/web/.env
    ```
 
    | Variable | Value |
@@ -52,13 +52,15 @@ You need Node.js 22.12 or newer, [pnpm](https://pnpm.io/installation) and a Post
 
 ## Commands
 
+Run these from the repo root.
+
 | Command | What it does |
 | --- | --- |
 | `pnpm dev` | Start the development server |
 | `pnpm build` | Build for production |
 | `pnpm start` | Serve the production build |
 | `pnpm lint` | Run ESLint |
-| `pnpm exec next typegen && pnpm exec tsc --noEmit` | Check types |
+| `pnpm typecheck` | Check types |
 | `pnpm db:migrate --name <name>` | Create and apply a migration in development |
 | `pnpm db:deploy` | Apply pending migrations |
 | `pnpm db:studio` | Browse the data |
@@ -66,6 +68,8 @@ You need Node.js 22.12 or newer, [pnpm](https://pnpm.io/installation) and a Post
 There are no automated tests yet.
 
 ## Project structure
+
+The repo is a pnpm monorepo. The web app is in `apps/web/`, and these paths are inside it:
 
 | Path | Contents |
 | --- | --- |
@@ -75,7 +79,7 @@ There are no automated tests yet.
 | `config/`, `hooks/` | Auth error mapping and shared React hooks |
 | `lib/dal/` | Data access layer: the only place that queries the database |
 | `schemas/` | Zod schemas for forms and queries, shared by client and server code |
-| `i18n/`, `messages/` | Language setup and the English and Arabic text |
+| `i18n/` | Language setup, with the English and Arabic text in `i18n/messages/` |
 | `routes/` | Page paths |
 | `prisma/` | Database schema and migrations |
 | `proxy.ts` | Redirects for logged-in users, and language routing |

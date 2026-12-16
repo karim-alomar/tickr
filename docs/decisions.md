@@ -14,9 +14,9 @@ These set the direction for work that is not built yet.
 
 ### A pnpm monorepo
 
-- **Decision:** one repository with pnpm workspaces: `apps/web` (the Next.js app), `apps/market` (the market server) and `packages/shared` (types, socket events and the stock list). The move hasn't happened yet.
+- **Decision:** one repository with pnpm workspaces: `apps/web` (the Next.js app), `apps/market` (the market server) and `packages/shared` (types, socket events and the stock list). The web app has moved; the market server and the shared package come next.
 - **Why:** the two apps must agree on the shape of prices and socket events. With one shared package, a change on one side that breaks the other fails the type check at once, instead of two copies drifting apart. Each app keeps its own dependencies and is deployed on its own.
-- **What it changes:** shared code goes in `packages/`, never copied between apps. `apps/web` lists `@tickr/shared` in `transpilePackages`. Turborepo isn't used: pnpm workspaces are enough at this size, and it can be added if builds get slow. After the move, paths elsewhere in this file, such as `lib/dal/` or `proxy.ts`, are inside `apps/web`.
+- **What it changes:** shared code goes in `packages/`, never copied between apps. `apps/web` lists `@tickr/shared` in `transpilePackages`. Turborepo isn't used: pnpm workspaces are enough at this size, and it can be added if builds get slow. Paths elsewhere in this file, such as `lib/dal/` or `proxy.ts`, are inside `apps/web`.
 
 ### Market data sits behind a provider interface
 
@@ -110,7 +110,7 @@ These set the direction for work that is not built yet.
 
 ### Zod schemas live in `schemas/`
 
-- **Decision:** every zod schema, for forms and queries, lives in `schemas/<domain>.ts` at the repo root. PR #3 had them in `schema/`, and PR #4 moved them into the DAL; this moved them out again.
+- **Decision:** every zod schema, for forms and queries, lives in `schemas/<domain>.ts`. PR #3 had them in `schema/`, and PR #4 moved them into the DAL; this moved them out again.
 - **Why:** inside the DAL, client components had to import from server code, so the DAL needed an exception for its schema files and its barrels couldn't export server-only functions. In a shared folder, the same schema checks a form in the browser and its action on the server, and the DAL is server-only with no exceptions.
 - **What it changed:** `lib/dal/auth/schema.ts` became `schemas/auth.ts`, and `lib/dal/user/schema.ts` became `schemas/user.ts`. Schemas stay pure: only zod and types, no imports from `lib/dal`, `lib/prisma` or `server-only`, and no database checks.
 
@@ -120,7 +120,7 @@ These set the direction for work that is not built yet.
 
 - **Decision:** support English and Arabic with next-intl. English is the default and has no URL prefix; Arabic uses `/ar` and reads right to left (PR #4).
 - **Why:** to serve both Arabic and English speakers. Reading the language from the URL, not from cookies or headers, lets Next.js prerender both.
-- **What it changed:** pages moved under `app/[locale]/`, text moved to `messages/en.json` and `messages/ar.json`, and `proxy.ts` also runs next-intl's middleware. Every new page needs its text in both files.
+- **What it changed:** pages moved under `app/[locale]/`, text moved to message files (now `i18n/messages/en.json` and `i18n/messages/ar.json`), and `proxy.ts` also runs next-intl's middleware. Every new page needs its text in both files.
 
 ### The language switcher is in the layout
 
