@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-@AGENTS.md
+@apps/web/AGENTS.md
 
 ## Product
 
@@ -29,39 +29,40 @@ Trading features (buying, selling, portfolios) are out of scope; add them only w
 
 ### Repository layout
 
-The repo is moving to a pnpm monorepo, and the move isn't done yet:
+A pnpm monorepo. The market server and the shared package don't exist yet:
 
-- `apps/web`: this Next.js app (everything at the repo root today).
+- `apps/web` (`@tickr/web`): the Next.js app.
 - `apps/market`: the market server (Socket.IO, price simulator, price history).
 - `packages/shared` (`@tickr/shared`): types, socket events and the stock list, used by both apps.
 
-Shared code goes in `packages/`, never copied between apps. Until the move, paths in this file are relative to the repo root; after it, they are inside `apps/web`.
+Shared code goes in `packages/`, never copied between apps. Unless a path starts with `apps/`, `packages/`, `docs/` or `.github/`, or names a file at the repo root, paths in this file are inside `apps/web`.
 
 ## Commands
 
-Use pnpm only (pinned through `packageManager`).
+Use pnpm only (pinned through `packageManager`). Run these from the repo root:
 
 ```bash
-pnpm dev                # dev server on http://localhost:3000
+pnpm dev                # every app: web on http://localhost:3000
 pnpm build              # production build
-pnpm start              # serve the production build
-pnpm lint               # ESLint on the whole repo
-pnpm lint proxy.ts      # ESLint on one file
-pnpm exec next typegen && pnpm exec tsc --noEmit  # type check
+pnpm start              # run every app in production mode
+pnpm lint               # ESLint on every package
+pnpm typecheck          # type check every package
+pnpm --filter @tickr/web lint proxy.ts  # ESLint on one file
+pnpm --filter @tickr/web add <package>  # add a dependency to one app
 
-pnpm prisma generate          # regenerate the client after editing the schema
+pnpm --filter @tickr/web exec prisma generate  # regenerate the client after editing the schema
 pnpm db:migrate --name <name> # create and apply a migration in development
 pnpm db:deploy                # apply pending migrations (production)
 pnpm db:studio                # browse the data
 ```
 
-`next typegen` generates the global route types (such as `LayoutProps<"/[locale]">` in `app/[locale]/layout.tsx`) and the `next/root-params` types that `tsc` needs on a fresh checkout.
+`pnpm typecheck` runs `next typegen` first, which generates the global route types (such as `LayoutProps<"/[locale]">` in `app/[locale]/layout.tsx`) and the `next/root-params` types that `tsc` needs on a fresh checkout.
 
 No test runner is set up yet.
 
 ## Architecture
 
-Every page lives under `app/[locale]/`, whose `layout.tsx` is the root layout. Tickr's home page (`app/[locale]/page.tsx`) is still the `create-next-app` starter, plus an account header. `/login` and `/signup` are the auth pages, and `app/api/auth/[...all]` is Better Auth's handler. The `@/*` import alias maps to the repo root, not to a `src/` directory.
+Every page lives under `app/[locale]/`, whose `layout.tsx` is the root layout. Tickr's home page (`app/[locale]/page.tsx`) is still the `create-next-app` starter, plus an account header. `/login` and `/signup` are the auth pages, and `app/api/auth/[...all]` is Better Auth's handler. The `@/*` import alias maps to `apps/web`, not to a `src/` directory.
 
 ### Cache Components is on
 
@@ -110,7 +111,7 @@ Page paths live in `routes/index.ts`, without the language prefix. Add every new
 English (`en`, the default) and Arabic (`ar`, right-to-left). English URLs have no prefix (`/login`), Arabic ones start with `/ar` (`/ar/login`). On a URL without a prefix, the `NEXT_LOCALE` cookie and then the browser language can redirect to `/ar`.
 
 - Locales and routing options are in `i18n/routing.ts`. `proxy.ts` runs the logged-in redirect first, then next-intl's middleware. Its matcher skips `/api`, Next.js internals and paths with a dot.
-- All visible text goes in `messages/en.json` and `messages/ar.json`, with the same keys in both. `global.d.ts` types the keys from `en.json` only, so a key missing from `ar.json` is not a type error.
+- All visible text goes in `i18n/messages/en.json` and `i18n/messages/ar.json`, with the same keys in both. `global.d.ts` types the keys from `en.json` only, so a key missing from `ar.json` is not a type error.
 - Read text with `useTranslations` in client components and `getTranslations` in async server components.
 - Import `Link`, `useRouter`, `usePathname` and `redirect` from `@/i18n/navigation`, not from `next/link` or `next/navigation`. They keep the language in links, and `usePathname` returns the path without `/ar`.
 - `i18n/request.ts` gets the language from `next/root-params`, so don't call `setRequestLocale`. Keep `[locale]` as the folder name, and don't add an `app/layout.tsx`: either change breaks it. Keep `generateStaticParams` in `app/[locale]/layout.tsx`: Cache Components needs a value for the `locale` root param, and every page fails without it. Root params don't work in Server Actions and Route Handlers; pass the locale explicitly there, as in `getTranslations({ locale, namespace })`.
@@ -126,7 +127,7 @@ shadcn/ui components (Base UI, `base-nova` style) live in `components/ui/`. Add 
 
 Build forms with `Form` and `FormInput` from `@/components/form`: `Form` shows the spinner, disables the submit button and displays the root error. Pass `isPending` to keep the spinner during navigation.
 
-All zod schemas, for forms and queries, live in `schemas/<domain>.ts` at the repo root, shared by client and server code; never in `components/` or `lib/dal/`. Keep them pure: only zod and types, no imports from `lib/dal`, `lib/prisma` or `server-only`, and no database checks inside a schema (do those in the DAL or the action). Form messages are translated, so export a function that takes the `validation` translator (such as `createLoginSchema(t)` in `schemas/auth.ts`).
+All zod schemas, for forms and queries, live in `schemas/<domain>.ts`, shared by client and server code; never in `components/` or `lib/dal/`. Keep them pure: only zod and types, no imports from `lib/dal`, `lib/prisma` or `server-only`, and no database checks inside a schema (do those in the DAL or the action). Form messages are translated, so export a function that takes the `validation` translator (such as `createLoginSchema(t)` in `schemas/auth.ts`).
 
 Don't add code comments on your own; write them only when the user asks. Leave existing and generated comments as they are.
 

@@ -33,10 +33,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Generate Prisma client
-        run: pnpm exec prisma generate
+        run: pnpm --filter @tickr/web exec prisma generate
       - name: Lint
         run: pnpm lint
       - name: Type check
-        run: pnpm exec next typegen && pnpm exec tsc --noEmit
+        run: pnpm typecheck
       - name: Build
-        run: pnpm exec next build
+        run: pnpm build
