@@ -53,10 +53,10 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   }
 
   return (
-    <Card className="w-full max-w-sm">
+    <Card className="w-full max-w-md shadow-float [--card-spacing:--spacing(7)]">
       <CardHeader>
         <CardTitle>
-          <h1>{title}</h1>
+          <h1 className="text-2xl font-bold">{title}</h1>
         </CardTitle>
         <CardDescription>{t("description")}</CardDescription>
       </CardHeader>

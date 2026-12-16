@@ -1,4 +1,8 @@
 {
+  "app": {
+    "name": "Tickr",
+    "description": "Live stock prices, price history and your own watchlist in one place."
+  },
   "common": {
     "loading": "Loading",
     "genericError": "Something went wrong. Try again."
@@ -8,7 +12,6 @@
     "ar": "العربية"
   },
   "account": {
-    "guest": "Guest",
     "logIn": "Log in",
     "logOut": "Log out"
   },

@@ -3,6 +3,7 @@
 import { buttonVariants } from "@/components/ui/button";
 import { Link, usePathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
+import { cn } from "cn";
 import { LanguagesIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
@@ -20,10 +21,13 @@ export function LanguageSwitcher() {
         locale={other}
         lang={other}
         hrefLang={other}
-        className={buttonVariants({ variant: "outline" })}
+        className={cn(
+          buttonVariants({ variant: "ghost" }),
+          "max-sm:size-10 max-sm:px-0",
+        )}
       >
         <LanguagesIcon aria-hidden="true" />
-        {t(other)}
+        <span className="max-sm:sr-only">{t(other)}</span>
       </Link>
     ));
 }

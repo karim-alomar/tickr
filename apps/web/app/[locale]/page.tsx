@@ -1,13 +1,18 @@
 import { getTranslations } from "next-intl/server";
 import Image from "next/image";
 import { AccountNav } from "@/components/account-nav";
+import { LanguageSwitcher } from "@/components/language-switcher";
+import { Suspense } from "react";
 
 export default async function Home() {
   const t = await getTranslations("home");
 
   return (
     <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <header className="flex w-full max-w-3xl justify-end bg-white px-16 pt-6 dark:bg-black">
+      <header className="flex w-full max-w-3xl items-center justify-end gap-3 bg-white px-16 pt-6 dark:bg-black">
+        <Suspense fallback={null}>
+          <LanguageSwitcher />
+        </Suspense>
         <AccountNav />
       </header>
       <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
