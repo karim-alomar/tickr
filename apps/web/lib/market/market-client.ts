@@ -22,6 +22,7 @@ export function createMarketClient(url: string) {
   let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
   let status: MarketStatus = "connecting";
   const quotes = new Map<StockSymbol, LiveQuote>();
+  let quoteList: readonly LiveQuote[] = [];
   const trends = new Map<StockSymbol, readonly number[]>();
   const listeners = new Set<() => void>();
 
@@ -62,10 +63,12 @@ export function createMarketClient(url: string) {
       for (const { symbol } of snapshot.quotes) {
         trends.set(symbol, snapshot.trends[symbol]);
       }
+      quoteList = [...quotes.values()];
       notify();
     });
     current.on("market:quotes", (changed) => {
       changed.forEach(saveQuote);
+      quoteList = [...quotes.values()];
       notify();
     });
   }
@@ -94,6 +97,7 @@ export function createMarketClient(url: string) {
     getHistory,
     getStatus: () => status,
     getQuote: (symbol: StockSymbol) => quotes.get(symbol) ?? null,
+    getQuotes: () => quoteList,
     getTrend: (symbol: StockSymbol) => trends.get(symbol) ?? null,
     hasQuotes: () => quotes.size > 0,
     subscribe(listener: () => void) {

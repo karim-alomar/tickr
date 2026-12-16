@@ -142,7 +142,19 @@ The notable decisions behind Tickr: what was decided, why, and what it changed. 
 
 - **Decision:** all UI uses Tessera, the design system from our boilerplate project: teal, amber, cool greys and Readex Pro. It replaced shadcn's default theme and Geist.
 - **Why:** one set of tokens keeps every screen consistent, in light and dark. Geist has no Arabic letters; Readex Pro covers Arabic and Latin, so both languages share one typeface.
-- **What it changed:** only the tokens were brought over, not the components: the boilerplate uses Radix and this app uses Base UI. Dark mode first followed only the system setting; the theme switcher below replaced that. The rules are in `CLAUDE.md` under "Design system: Tessera".
+- **What it changed:** only the tokens were brought over, not the components: the boilerplate uses Radix and this app uses Base UI. Dark mode first followed only the system setting; the theme switcher below replaced that. Readex Pro was later replaced by Cairo (see below). The rules are in `CLAUDE.md` under "Design system: Tessera".
+
+### Cairo, with mono numbers
+
+- **Decision:** Cairo for all text, in Arabic and English, and IBM Plex Mono for every number (`.num`). It replaced Readex Pro.
+- **Why:** Readex Pro gave the app a generic look. Cairo reads clear and firm in both languages, so the two share one typeface, and Plex Mono's numbers line up in columns like a trading terminal. IBM Plex Sans with IBM Plex Sans Arabic was tried first and replaced by Cairo.
+- **What it changed:** `app/[locale]/layout.tsx` loads Cairo (Arabic and Latin) and IBM Plex Mono, and `globals.css` maps them to `--font-sans` and `--font-mono`.
+
+### A calmer, denser market screen
+
+- **Decision:** remove the dotted backdrop behind page headings and the dotted fill under charts, give stock tiles one neutral style with a two-letter symbol, and color the price chart by its trend over the period.
+- **Why:** the decoration and the rotating tile colors made the screens look generic, and colored tiles carried no meaning. A chart that turns red when the period falls says something at a glance, like the sparklines already did.
+- **What it changed:** `.dot-backdrop` is gone. `StockTile` has no tones. The chart uses `RISING_CHART_CONFIG` or `FALLING_CHART_CONFIG`.
 
 ### A theme switcher with next-themes
 
@@ -156,17 +168,35 @@ The notable decisions behind Tickr: what was decided, why, and what it changed. 
 - **Why:** it draws SVG, so colors come straight from the Tessera tokens and follow light and dark mode. Charts have fewer than 300 points, so a faster canvas library isn't needed.
 - **What it changed:** the small charts in the stock list are plain SVG, because a full chart per row would be wasteful. `d3-scale` picks the dates on the time axis, because Recharts spaces them evenly instead of putting them on whole hours, days or months.
 
+### Measuring a move on the chart
+
+- **Decision:** hovering the chart shows the price, the time and the change since the start of the period. Dragging across it selects a range and shows the change between its two ends, until it is cleared.
+- **Why:** it is how people read price charts in trading apps, and it answers "how much did it move between these two days" without leaving the page.
+- **What it changed:** `useChartMeasure` keeps the range by time, not by index, so a new live price doesn't move it, and drops it when the period changes. It works with a mouse; on touch screens only the tooltip works.
+
+### A live ticker tape
+
+- **Decision:** a strip under the header scrolls every stock's live price and day change, on every market page.
+- **Why:** it shows from the first second that prices are live, and every item links to its stock.
+- **What it changed:** `TickerTape` renders the list twice and moves it with a CSS animation, so it loops without a seam. It pauses on hover and focus, stops for people who prefer reduced motion (where it scrolls by hand instead), and always runs left to right.
+
+### A market overview above the list
+
+- **Decision:** three cards above the stock list: market breadth (how many stocks rise and fall today), the top gainer and the top loser, all live.
+- **Why:** the first screen should summarise the market, not only list it.
+- **What it changed:** the market client keeps a list of all quotes for `useQuotes()`, rebuilt only when prices arrive, so React gets a stable value. `useMarketMovers` computes the overview from it.
+
 ### Charts and prices look the same in Arabic
 
 - **Decision:** charts run left to right in both languages, and prices use Western digits with the dollar sign first.
 - **Why:** prices line up with the Latin stock symbols, and a chart has the same shape in both languages.
 - **What it changed:** components format through `useMarketFormat()`. Dates and labels are still translated.
 
-### Letters instead of company logos
+### Company logos, with letters as a fallback
 
-- **Decision:** each stock shows a tile with its first letter.
-- **Why:** logos are trademarks and would need an outside source.
-- **What it changed:** every stock in the list gets a tile, with no image to add.
+- **Decision:** each stock shows its company logo, loaded by symbol from Parqet's public logo service. If the image fails, the tile shows the first two letters of the symbol. It replaced letter-only tiles.
+- **Why:** logos make the list quicker to scan. Parqet needs no key and returns square icons that fill a tile in light and dark mode; Financial Modeling Prep was the alternative, but its logos are transparent and some, like Apple's, disappear on a dark tile.
+- **What it changed:** `StockTile` loads the image with `next/image` (unoptimized) and falls back to letters on error. The host is in `config/constants/stock.ts` and allowed in `images.remotePatterns` in `next.config.ts`. The logos belong to their companies and are used only to identify each stock.
 
 ## Languages
 

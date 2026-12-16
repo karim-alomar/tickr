@@ -1,1 +1,6 @@
-export const STOCK_TILE_TONES = ["primary", "warm", "info"] as const;
+export const STOCK_LOGO_HOST = "assets.parqet.com";
+
+export const STOCK_LOGO_SIZE = 96;
+
+export const stockLogoUrl = (symbol: string) =>
+  `https://${STOCK_LOGO_HOST}/logos/symbol/${symbol}?format=png`;

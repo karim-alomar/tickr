@@ -9,13 +9,19 @@ import { DirectionProvider } from "@base-ui/react/direction-provider";
 import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Readex_Pro } from "next/font/google";
+import { Cairo, IBM_Plex_Mono } from "next/font/google";
 import { Suspense } from "react";
 import "../globals.css";
 
-const readex = Readex_Pro({
-  variable: "--font-readex",
+const cairo = Cairo({
+  variable: "--font-cairo",
   subsets: ["arabic", "latin"],
+});
+
+const plexMono = IBM_Plex_Mono({
+  variable: "--font-plex-mono",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
 });
 
 export const viewport: Viewport = {
@@ -47,7 +53,7 @@ export default async function RootLayout({
     <html
       lang={locale}
       dir={direction}
-      className={`${readex.variable} h-full antialiased`}
+      className={`${cairo.variable} ${plexMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col">

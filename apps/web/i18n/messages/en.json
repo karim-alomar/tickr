@@ -74,6 +74,18 @@
     "unavailableTitle": "Prices are unavailable",
     "unavailableDescription": "We can't reach the market right now. We'll keep trying, and prices will appear here once we connect."
   },
+  "ticker": {
+    "label": "Live prices"
+  },
+  "overview": {
+    "breadth": "Market breadth",
+    "risingOf": "of {total} stocks up today",
+    "breadthLabel": "{rising} stocks rising, {falling} falling",
+    "rising": "Rising: {count}",
+    "falling": "Falling: {count}",
+    "topGainer": "Top gainer",
+    "topLoser": "Top loser"
+  },
   "markets": {
     "title": "Markets",
     "description": "Follow prices as they move. Open a stock to see its history, or star it to keep it close.",
@@ -106,7 +118,9 @@
     "errorTitle": "The chart didn't load",
     "errorDescription": "We couldn't get the price history. Try again in a moment.",
     "emptyTitle": "No price history yet",
-    "emptyDescription": "There are no prices for this period."
+    "emptyDescription": "There are no prices for this period.",
+    "measureHint": "Drag across the chart to measure the move between two points.",
+    "measureClear": "Clear the measurement"
   },
   "watchlist": {
     "title": "My watchlist",
