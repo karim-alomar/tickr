@@ -27,7 +27,7 @@ export function StockHeading({ stock, points, period }: StockHeadingProps) {
       <div className="flex min-w-0 items-center gap-4 sm:gap-5">
         <StockTile
           symbol={stock.symbol}
-          className="size-16 rounded-surface text-2xl sm:size-20 sm:text-3xl"
+          className="size-16 rounded-surface text-lg sm:size-20 sm:text-xl"
         />
         <div className="grid min-w-0 gap-2">
           <h1 className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-3xl font-bold sm:text-4xl">

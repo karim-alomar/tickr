@@ -52,8 +52,12 @@ export const AXIS_SETTINGS: Record<Period, AxisSettings> = {
 
 export const CHART_TICK_COUNT = 6;
 
-export const PRICE_CHART_CONFIG = {
-  price: { color: "var(--chart-1)" },
+export const RISING_CHART_CONFIG = {
+  price: { color: "var(--success)" },
+} satisfies ChartConfig;
+
+export const FALLING_CHART_CONFIG = {
+  price: { color: "var(--danger)" },
 } satisfies ChartConfig;
 
 export const CHART_TICK_STYLE = { fill: "var(--ink-2)" };

@@ -1,6 +1,7 @@
 "use client";
 
 import { clientEnv } from "@/config/env/client";
+import { NO_QUOTES } from "@/config/constants/market";
 import { createMarketClient, type MarketClient } from "@/lib/market/market-client";
 import type { StockSymbol } from "@tickr/shared";
 import {
@@ -42,6 +43,15 @@ export function useQuote(symbol: StockSymbol) {
     client.subscribe,
     () => client.getQuote(symbol),
     () => null,
+  );
+}
+
+export function useQuotes() {
+  const client = useMarketClient();
+  return useSyncExternalStore(
+    client.subscribe,
+    client.getQuotes,
+    () => NO_QUOTES,
   );
 }
 

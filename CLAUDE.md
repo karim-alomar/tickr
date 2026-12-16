@@ -68,7 +68,7 @@ Every page lives under `app/[locale]/`, whose `layout.tsx` is the root layout. `
 
 - `apps/market/src/providers/provider.ts` is the provider interface and `providers/mock/` the only implementation. `apps/market/src/index.ts` picks the provider, so a real one is swapped in there.
 - On connection the server sends `market:snapshot`, then `market:quotes` with only the stocks that changed. The web app asks for a chart with `market:history`, which replies on the same socket.
-- `MarketProvider` in `app/[locale]/(market)/layout.tsx` owns the one socket. Read prices with `useQuote`, `useTrend` and `useMarketStatus` from `@/context/market-context`, and charts with `usePriceHistory`. Never open another socket.
+- `MarketProvider` in `app/[locale]/(market)/layout.tsx` owns the one socket. Read prices with `useQuote`, `useQuotes` (all stocks), `useTrend` and `useMarketStatus` from `@/context/market-context`, and charts with `usePriceHistory`. Never open another socket.
 - `appendPrice` in `@tickr/shared` adds a price to a chart, on the server and in the browser. Always use it, so the chart's last point stays equal to the live price.
 - Format prices, changes and dates with `useMarketFormat()`. Prices look the same in both languages (`$262.40`), and charts always run left to right.
 
@@ -154,9 +154,9 @@ All UI, now and in the future, follows the Tessera design system: a teal primary
 - **Meaning:** `primary` for actions and charts, `warm` for the star, `success` for a rising price, `danger` for a falling one, `warning` for a lost connection. Never show a rise or fall by color alone; keep the arrow and the sign.
 - **Contrast:** on a `-soft` background, use the matching `-strong` text (`bg-success-soft text-success-strong`). Text on `bg-primary` is `text-primary-foreground`, not white. White text goes on `bg-primary-deep`.
 - **Shape:** `rounded-control` (buttons, fields), `rounded-surface` (cards), `rounded-tile` (small tiles), `rounded-full` (pills). Shadows are `shadow-float` and `shadow-modal` only.
-- **Type:** Readex Pro, which covers Arabic and Latin. Use `.num` for prices and `.eyebrow` for column labels.
-- **Patterns:** `.dot-backdrop` behind page headings, `.weave` on `bg-primary-deep` panels, a dotted fill under charts.
-- **Reuse first:** `Container` (page title, loading and error states with retry), `StateMessage` (empty states), `PageHeading`, `StockTile`, `LivePrice`, `PriceChange`, `Sparkline`, `StockList`, `StarButton`. Company logos aren't used; `StockTile` shows the first letter.
+- **Type:** Cairo for all text, in Arabic and English, and IBM Plex Mono for numbers. Use `.num` for every price, change and count, and `.eyebrow` for column and card labels.
+- **Patterns:** `.weave` on `bg-primary-deep` panels only. No decorative backdrops behind headings and no patterned chart fills; keep screens calm and dense. The price chart is `success` or `danger` by its trend over the period.
+- **Reuse first:** `Container` (page title, loading and error states with retry), `StateMessage` (empty states), `PageHeading`, `StockTile`, `LivePrice`, `PriceChange`, `Sparkline`, `StockList`, `StarButton`, `MarketOverview`, `TickerTape`. `StockTile` shows the company logo from Parqet's logo service, and the first two letters of the symbol if the image fails.
 - Check every new screen in English and Arabic, light and dark, and at phone width.
 
 #### Setup

@@ -2,6 +2,7 @@
 
 import { Container } from "@/components/common/container";
 import { StateMessage } from "@/components/state-message";
+import { MarketOverview } from "@/components/stocks/market-overview";
 import { StockList } from "@/components/stocks/stock-list";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,6 +23,7 @@ export function MarketsView() {
 
   return (
     <Container title={t("title")} description={t("description")}>
+      <MarketOverview />
       <StockList
         stocks={stocks}
         label={t("title")}

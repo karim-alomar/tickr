@@ -74,6 +74,18 @@
     "unavailableTitle": "الأسعار غير متاحة",
     "unavailableDescription": "يتعذّر الوصول إلى السوق الآن. سنواصل المحاولة وستظهر الأسعار هنا عند الاتصال."
   },
+  "ticker": {
+    "label": "الأسعار المباشرة"
+  },
+  "overview": {
+    "breadth": "اتجاه السوق",
+    "risingOf": "من أصل {total} صاعدة اليوم",
+    "breadthLabel": "{rising} صاعدة و{falling} هابطة",
+    "rising": "صاعدة: {count}",
+    "falling": "هابطة: {count}",
+    "topGainer": "الأكثر ارتفاعًا",
+    "topLoser": "الأكثر انخفاضًا"
+  },
   "markets": {
     "title": "الأسواق",
     "description": "تابع الأسعار لحظة بلحظة. افتح سهمًا لترى سجل أسعاره، أو أضفه إلى قائمتك ليبقى قريبًا منك.",
@@ -106,7 +118,9 @@
     "errorTitle": "تعذّر تحميل الرسم البياني",
     "errorDescription": "لم نتمكن من جلب سجل الأسعار. حاول مرة أخرى بعد قليل.",
     "emptyTitle": "لا يوجد سجل أسعار بعد",
-    "emptyDescription": "لا توجد أسعار لهذه الفترة."
+    "emptyDescription": "لا توجد أسعار لهذه الفترة.",
+    "measureHint": "اسحب على الرسم لتقيس الحركة بين نقطتين.",
+    "measureClear": "مسح القياس"
   },
   "watchlist": {
     "title": "قائمة متابعتي",

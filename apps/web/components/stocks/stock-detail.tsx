@@ -28,6 +28,7 @@ export function StockDetail({ stock }: { stock: Stock }) {
   return (
     <div className="grid gap-6">
       <StockHeading stock={stock} points={points} period={history?.period} />
+      {!isError && <PeriodStats points={points} />}
       <Card>
         <CardContent>
           <PeriodTabs period={period} onPeriodChange={setPeriod}>
@@ -63,7 +64,6 @@ export function StockDetail({ stock }: { stock: Stock }) {
           </PeriodTabs>
         </CardContent>
       </Card>
-      {!isError && <PeriodStats points={points} />}
     </div>
   );
 }
