@@ -13,9 +13,15 @@
     "en": "English",
     "ar": "العربية"
   },
+  "theme": {
+    "switch": "Switch between light and dark"
+  },
   "account": {
     "logIn": "Log in",
-    "logOut": "Log out"
+    "logOut": "Log out",
+    "signUp": "Create an account",
+    "guestTitle": "You're a guest",
+    "guestDescription": "Create an account to keep your watchlist on every device."
   },
   "auth": {
     "loginTitle": "Log in",
@@ -41,6 +47,11 @@
     "invalidOrigin": "This request came from an unrecognized source.",
     "rateLimited": "Too many attempts. Please try again later."
   },
+  "apiErrors": {
+    "unauthorized": "Your session has ended. Refresh the page.",
+    "invalidRequest": "This request isn't valid.",
+    "serverError": "Something went wrong on our side. Try again."
+  },
   "validation": {
     "email": "Enter a valid email",
     "nameRequired": "Enter your name",
@@ -52,7 +63,8 @@
     "menu": "Main menu",
     "menuDescription": "Move between the pages of Tickr.",
     "toggle": "Toggle menu",
-    "markets": "Markets"
+    "markets": "Markets",
+    "watchlist": "Watchlist"
   },
   "connection": {
     "connecting": "Connecting",
@@ -64,7 +76,7 @@
   },
   "markets": {
     "title": "Markets",
-    "description": "Follow prices as they move. Open a stock to see its history.",
+    "description": "Follow prices as they move. Open a stock to see its history, or star it to keep it close.",
     "search": "Search by name or symbol",
     "noResultsTitle": "No stocks found",
     "noResultsDescription": "Nothing matches “{search}”. Try another name or symbol.",
@@ -73,7 +85,8 @@
   "stocks": {
     "stock": "Stock",
     "pastDay": "Past 24 hours",
-    "price": "Price"
+    "price": "Price",
+    "watchlist": "Watchlist"
   },
   "stock": {
     "period": "Chart period",
@@ -94,6 +107,20 @@
     "errorDescription": "We couldn't get the price history. Try again in a moment.",
     "emptyTitle": "No price history yet",
     "emptyDescription": "There are no prices for this period."
+  },
+  "watchlist": {
+    "title": "My watchlist",
+    "description": "The stocks you starred, with live prices.",
+    "viewAll": "View all",
+    "star": "{name} in watchlist",
+    "add": "Add to watchlist",
+    "added": "In watchlist",
+    "emptyTitle": "Your watchlist is empty",
+    "emptyDescription": "Star a stock to follow its price here.",
+    "browse": "Browse markets",
+    "errorTitle": "Your watchlist didn't load",
+    "errorDescription": "We couldn't load your watchlist. Try again in a moment.",
+    "updateError": "Your watchlist wasn't updated"
   },
   "notFound": {
     "title": "Page not found",

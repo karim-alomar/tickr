@@ -1,5 +1,7 @@
 import { LanguageSwitcher } from "@/components/language-switcher";
-import { Logo, LogoMark } from "@/components/layout/logo";
+import { Logo } from "@/components/layout/logo";
+import { LogoMark } from "@/components/layout/logo-mark";
+import { ThemeSwitcher } from "@/components/theme-switcher";
 import { Link } from "@/i18n/navigation";
 import { ROUTES } from "@/routes";
 import { getTranslations } from "next-intl/server";
@@ -19,9 +21,12 @@ export default async function AuthLayout({
           <Link href={ROUTES.home} className="rounded-tile">
             <Logo />
           </Link>
-          <Suspense fallback={null}>
-            <LanguageSwitcher />
-          </Suspense>
+          <div className="flex items-center gap-2">
+            <Suspense fallback={null}>
+              <LanguageSwitcher />
+            </Suspense>
+            <ThemeSwitcher />
+          </div>
         </header>
         <main className="flex flex-1 items-center justify-center py-10">
           {children}
@@ -33,7 +38,7 @@ export default async function AuthLayout({
           <LogoMark className="size-24" />
           <div className="grid gap-3">
             <p className="text-3xl font-bold">{t("name")}</p>
-            <p className="max-w-[40ch] text-white/85">{t("description")}</p>
+            <p className="max-w-sm text-white/85">{t("description")}</p>
           </div>
         </div>
       </div>

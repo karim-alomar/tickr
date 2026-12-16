@@ -1,3 +1,4 @@
+import { HISTORY_TIMEOUT, RECONNECT_DELAY } from "@/config/constants/market";
 import type {
   ClientToServerEvents,
   HistoryRequest,
@@ -7,9 +8,6 @@ import type {
   StockSymbol,
 } from "@tickr/shared";
 import { io, type Socket } from "socket.io-client";
-
-const HISTORY_TIMEOUT = 8_000;
-const RECONNECT_DELAY = 3_000;
 
 type MarketSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
 
@@ -85,7 +83,8 @@ export function createMarketClient(url: string) {
     const response = await socket
       .timeout(HISTORY_TIMEOUT)
       .emitWithAck("market:history", request);
-    if (!response.ok) throw new Error(`Price history failed: ${response.error}`);
+    if (!response.ok)
+      throw new Error(`Price history failed: ${response.error}`);
     return response.points;
   }
 

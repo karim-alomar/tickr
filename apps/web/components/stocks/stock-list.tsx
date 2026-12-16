@@ -1,14 +1,17 @@
 "use client";
 
-import {
-  useHasQuotes,
-  useMarketStatus,
-} from "@/components/market/market-provider";
 import { StateMessage } from "@/components/state-message";
-import { STOCK_ROW_GRID, StockRow } from "@/components/stocks/stock-row";
+import { StockRow } from "@/components/stocks/stock-row";
 import { Card } from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { useHasQuotes, useMarketStatus } from "@/context/market-context";
 import type { Stock } from "@tickr/shared";
-import { cn } from "cn";
 import { CloudOffIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
@@ -39,28 +42,33 @@ export function StockList({ stocks, label, toolbar, empty }: StockListProps) {
       ) : stocks.length === 0 ? (
         empty
       ) : (
-        <>
-          <div
-            aria-hidden="true"
-            className={cn(
-              STOCK_ROW_GRID,
-              "eyebrow border-b border-line bg-surface-2 py-2.5",
-            )}
-          >
-            <span>{t("stock")}</span>
-            <span className="max-sm:hidden">{t("pastDay")}</span>
-            <span className="text-end">{t("price")}</span>
-          </div>
-          <ul
-            aria-label={label}
-            aria-busy={!hasQuotes}
-            className="divide-y divide-line"
-          >
+        <Table
+          aria-label={label}
+          aria-busy={!hasQuotes}
+          className="table-fixed"
+        >
+          <TableHeader className="bg-surface-2">
+            <TableRow className="hover:bg-transparent">
+              <TableHead className="eyebrow ps-4 sm:ps-5">
+                {t("stock")}
+              </TableHead>
+              <TableHead className="eyebrow w-2/5 px-4 max-sm:hidden">
+                {t("pastDay")}
+              </TableHead>
+              <TableHead className="eyebrow w-28 text-end">
+                {t("price")}
+              </TableHead>
+              <TableHead className="w-14 sm:w-16">
+                <span className="sr-only">{t("watchlist")}</span>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {stocks.map((stock) => (
               <StockRow key={stock.symbol} stock={stock} />
             ))}
-          </ul>
-        </>
+          </TableBody>
+        </Table>
       )}
     </Card>
   );

@@ -18,6 +18,7 @@ model User {
   isAnonymous   Boolean?  @default(false)
   sessions      Session[]
   accounts      Account[]
+  watchlist     WatchlistItem[]
 
   @@unique([email])
   @@map("user")
@@ -69,4 +70,15 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+model WatchlistItem {
+  id        String   @id @default(cuid())
+  symbol    String
+  createdAt DateTime @default(now())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, symbol])
+  @@map("watchlist_item")
 }

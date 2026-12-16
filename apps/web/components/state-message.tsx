@@ -21,7 +21,7 @@ export function StateMessage({
       </span>
       <div className="grid gap-1.5">
         <p className="text-base font-semibold">{title}</p>
-        <p className="max-w-[42ch] text-sm text-ink-2">{description}</p>
+        <p className="max-w-sm text-sm text-ink-2">{description}</p>
       </div>
       {children}
     </div>

@@ -6,25 +6,17 @@ import {
   type Quote,
   type StockSymbol,
 } from "@tickr/shared";
+import {
+  FINEST_STEP,
+  MAX_AGE,
+  RESOLUTIONS,
+  TICK_REVERSION,
+  TICK_VOLATILITY,
+  TREND_POINTS,
+  YEAR,
+} from "../../constants/mock";
 import type { StockProfile } from "./profiles";
 import { createRandom, gaussian, type Random } from "./random";
-
-const MINUTE = 60_000;
-const HOUR = 60 * MINUTE;
-const DAY = 24 * HOUR;
-const YEAR = 365 * DAY;
-
-const FINEST_STEP = 5 * MINUTE;
-const MAX_AGE = 5 * YEAR + 7 * DAY;
-const RESOLUTIONS = [
-  { maxAge: 8 * DAY, step: FINEST_STEP },
-  { maxAge: 92 * DAY, step: HOUR },
-  { maxAge: MAX_AGE, step: DAY },
-];
-
-const TICK_VOLATILITY = 0.0004;
-const TICK_REVERSION = 0.0001;
-const TREND_POINTS = 32;
 
 const roundPrice = (price: number) =>
   Math.max(0.01, Math.round(price * 100) / 100);

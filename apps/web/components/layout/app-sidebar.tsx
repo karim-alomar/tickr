@@ -1,61 +1,21 @@
 "use client";
 
+import { ActiveNavigationItems } from "@/components/layout/active-navigation-items";
+import { GuestCard } from "@/components/layout/guest-card";
 import { Logo } from "@/components/layout/logo";
+import { NavigationItems } from "@/components/layout/navigation-items";
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarHeader,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  useSidebar,
 } from "@/components/ui/sidebar";
-import { Link, usePathname } from "@/i18n/navigation";
+import { Link } from "@/i18n/navigation";
 import { ROUTES } from "@/routes";
-import { ChartCandlestickIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Suspense } from "react";
-
-const ITEMS = [
-  { key: "markets", href: ROUTES.home, icon: ChartCandlestickIcon },
-] as const;
-
-function NavigationItems({ pathname }: { pathname: string | null }) {
-  const t = useTranslations("navigation");
-  const { setOpenMobile } = useSidebar();
-
-  return (
-    <SidebarMenu className="gap-1.5">
-      {ITEMS.map(({ key, href, icon: Icon }) => {
-        const isActive = pathname === href;
-        return (
-          <SidebarMenuItem key={key}>
-            <SidebarMenuButton
-              isActive={isActive}
-              tooltip={t(key)}
-              render={
-                <Link
-                  href={href}
-                  aria-current={isActive ? "page" : undefined}
-                  onClick={() => setOpenMobile(false)}
-                />
-              }
-            >
-              <Icon aria-hidden="true" />
-              <span className="flex-1">{t(key)}</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        );
-      })}
-    </SidebarMenu>
-  );
-}
-
-function ActiveNavigationItems() {
-  return <NavigationItems pathname={usePathname()} />;
-}
 
 export function AppSidebar() {
   const t = useTranslations("navigation");
@@ -85,6 +45,9 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
+      <SidebarFooter className="p-3">
+        <GuestCard />
+      </SidebarFooter>
     </Sidebar>
   );
 }

@@ -1,11 +1,12 @@
 import { authClient } from "@/lib/auth-client";
 
-let pending: Promise<unknown> | null = null;
+let pending: Promise<boolean> | null = null;
 
 export function startGuestSession() {
   pending ??= authClient.signIn
     .anonymous()
-    .catch(() => null)
+    .then(({ error }) => !error)
+    .catch(() => false)
     .finally(() => {
       pending = null;
     });

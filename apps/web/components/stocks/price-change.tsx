@@ -33,7 +33,7 @@ export function PriceChange({
         className,
       )}
     >
-      <Icon className="size-[1em]" strokeWidth={2.5} aria-hidden="true" />
+      <Icon className="size-3.5" strokeWidth={2.5} aria-hidden="true" />
       {showAmount && <bdi>{format.change(amount)}</bdi>}
       <bdi>
         {showAmount

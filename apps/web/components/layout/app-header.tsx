@@ -3,6 +3,7 @@
 import { AccountNav } from "@/components/account-nav";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { ConnectionStatus } from "@/components/layout/connection-status";
+import { ThemeSwitcher } from "@/components/theme-switcher";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useTranslations } from "next-intl";
 import { Suspense } from "react";
@@ -18,6 +19,7 @@ export function AppHeader() {
         <Suspense fallback={null}>
           <LanguageSwitcher />
         </Suspense>
+        <ThemeSwitcher />
         <AccountNav />
       </div>
     </header>

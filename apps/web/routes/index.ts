@@ -3,6 +3,7 @@ import type { Route } from "next";
 
 export const ROUTES = {
   home: "/",
+  watchlist: "/watchlist",
   stock: (symbol: StockSymbol) => `/stocks/${symbol}` as Route,
   login: "/login",
   signup: "/signup",

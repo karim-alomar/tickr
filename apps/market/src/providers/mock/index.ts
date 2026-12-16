@@ -4,12 +4,10 @@ import {
   STOCK_SYMBOLS,
   type StockSymbol,
 } from "@tickr/shared";
+import { TICK_CHANCE, TICK_INTERVAL } from "../../constants/mock";
 import type { MarketDataProvider } from "../provider";
 import { PriceSeries } from "./price-series";
 import { PROFILES } from "./profiles";
-
-const TICK_INTERVAL = 1_000;
-const TICK_CHANCE = 0.45;
 
 export function createMockProvider(): MarketDataProvider {
   const startedAt = Date.now();

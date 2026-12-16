@@ -28,6 +28,18 @@ The notable decisions behind Tickr: what was decided, why, and what it changed. 
 - **Why:** the browser needs one connection for all market data, with one disconnected state.
 - **What it changed:** the server and the browser add prices to a chart with the same function, `appendPrice` in `@tickr/shared`. Reconnecting loads the chart again.
 
+### The watchlist loads in the browser
+
+- **Decision:** the browser loads the watchlist from `GET /api/watchlist` once there is a session, and changes it with `PUT /api/watchlist`.
+- **Why:** a new visitor has no session while the server renders, because the guest is created in the browser. Loading on the client works the same for new guests, returning guests and accounts, and the pages stay static.
+- **What it changed:** stars are disabled for a moment on the first load. A failed change is undone, with a message.
+
+### HTTP calls use react-query-kit and axios
+
+- **Decision:** the browser calls our API routes through react-query-kit routers in `hooks/api/`, with one axios client. The routes share one wrapper, `apiHandler`. Live prices and price history stay on the socket.
+- **Why:** it is the pattern of our other projects. React Query handles caching, retries and shared state, so the watchlist needs no provider of its own. The wrapper gives every route the same session check and the same error shape.
+- **What it changed:** the watchlist's server action became a `PUT` route. Error responses are translated with the `Accept-Language` header, and unexpected errors never show their details. `Container` shows loading and error states on the page with a retry button, so the rest of the page keeps working.
+
 ### No trading features
 
 - **Decision:** buying, selling and portfolios are out of scope.
@@ -84,13 +96,13 @@ The notable decisions behind Tickr: what was decided, why, and what it changed. 
 
 - **Decision:** at login or signup, `mergeGuestIntoUser` moves the guest's rows to the account and deletes the guest, in one transaction (PR #3).
 - **Why:** Better Auth gives the account a new user id, so the guest's data has to move. With one transaction, a failed move loses nothing.
-- **What it changed:** every new table with an owner must be added to that function. No table has an owner yet. A guest can log in to an account that already has data, so each move must skip rows the account already has, such as a stock starred on both.
+- **What it changed:** every new table with an owner must be added to that function. The first one is `watchlist_item`. A guest can log in to an account that already has data, so each move must skip rows the account already has, such as a stock starred on both.
 
 ### One shared session in the layout
 
 - **Decision:** `SessionProvider` in the root layout loads the session and creates the guest (PR #3). It replaced guest creation inside the account header.
 - **Why:** the session is needed across the app, not by one component.
-- **What it changed:** client components call `useSession()` from `@/components/session-provider`. No guest is created on `/login` and `/signup`, where a late guest response could overwrite a real login.
+- **What it changed:** client components call `useSession()` from `@/context/session-context`. No guest is created on `/login` and `/signup`, where a late guest response could overwrite a real login.
 
 ### The proxy redirects logged-in users
 
@@ -130,13 +142,19 @@ The notable decisions behind Tickr: what was decided, why, and what it changed. 
 
 - **Decision:** all UI uses Tessera, the design system from our boilerplate project: teal, amber, cool greys and Readex Pro. It replaced shadcn's default theme and Geist.
 - **Why:** one set of tokens keeps every screen consistent, in light and dark. Geist has no Arabic letters; Readex Pro covers Arabic and Latin, so both languages share one typeface.
-- **What it changed:** only the tokens were brought over, not the components: the boilerplate uses Radix and this app uses Base UI. Dark mode follows the system setting, so there is no theme switch. The rules are in `CLAUDE.md` under "Design system: Tessera".
+- **What it changed:** only the tokens were brought over, not the components: the boilerplate uses Radix and this app uses Base UI. Dark mode first followed only the system setting; the theme switcher below replaced that. The rules are in `CLAUDE.md` under "Design system: Tessera".
+
+### A theme switcher with next-themes
+
+- **Decision:** a button in the header switches between light and dark. Until someone uses it, Tickr follows the system setting. `next-themes` handles it, as in our other projects.
+- **Why:** people may want a different theme here than on the rest of their device. The library applies the saved theme before the first paint, so the page doesn't flash, and pages stay prerendered because the choice is in `localStorage`, not a cookie.
+- **What it changed:** the dark tokens apply under `[data-theme="dark"]` instead of `prefers-color-scheme`, and so does Tailwind's `dark:` variant. The choice is saved per browser, not per account.
 
 ### Recharts for charts
 
 - **Decision:** draw price charts with shadcn's Chart component, which uses Recharts. TradingView's lightweight-charts was the alternative.
 - **Why:** it draws SVG, so colors come straight from the Tessera tokens and follow light and dark mode. Charts have fewer than 300 points, so a faster canvas library isn't needed.
-- **What it changed:** the small charts in the stock list are plain SVG, because a full chart per row would be wasteful.
+- **What it changed:** the small charts in the stock list are plain SVG, because a full chart per row would be wasteful. `d3-scale` picks the dates on the time axis, because Recharts spaces them evenly instead of putting them on whole hours, days or months.
 
 ### Charts and prices look the same in Arabic
 

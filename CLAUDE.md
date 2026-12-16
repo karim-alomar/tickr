@@ -62,15 +62,24 @@ No test runner is set up yet.
 
 ## Architecture
 
-Every page lives under `app/[locale]/`, whose `layout.tsx` is the root layout. `(market)` holds the stock list (`/`) and `/stocks/[symbol]`, inside the sidebar layout; `(auth)` holds `/login` and `/signup`. `app/api/auth/[...all]` is Better Auth's handler. The `@/*` import alias maps to `apps/web`, not to a `src/` directory.
+Every page lives under `app/[locale]/`, whose `layout.tsx` is the root layout. `(market)` holds the stock list (`/`), `/watchlist` and `/stocks/[symbol]`, inside the sidebar layout; `(auth)` holds `/login` and `/signup`. `app/api/auth/[...all]` is Better Auth's handler. The `@/*` import alias maps to `apps/web`, not to a `src/` directory.
 
 ### Live market data
 
 - `apps/market/src/providers/provider.ts` is the provider interface and `providers/mock/` the only implementation. `apps/market/src/index.ts` picks the provider, so a real one is swapped in there.
 - On connection the server sends `market:snapshot`, then `market:quotes` with only the stocks that changed. The web app asks for a chart with `market:history`, which replies on the same socket.
-- `MarketProvider` in `app/[locale]/(market)/layout.tsx` owns the one socket. Read prices with `useQuote`, `useTrend` and `useMarketStatus` from `@/components/market/market-provider`, and charts with `usePriceHistory`. Never open another socket.
+- `MarketProvider` in `app/[locale]/(market)/layout.tsx` owns the one socket. Read prices with `useQuote`, `useTrend` and `useMarketStatus` from `@/context/market-context`, and charts with `usePriceHistory`. Never open another socket.
 - `appendPrice` in `@tickr/shared` adds a price to a chart, on the server and in the browser. Always use it, so the chart's last point stays equal to the live price.
 - Format prices, changes and dates with `useMarketFormat()`. Prices look the same in both languages (`$262.40`), and charts always run left to right.
+
+### HTTP APIs
+
+Everything except live market data goes through route handlers, called with axios and react-query-kit. Market data stays on the socket.
+
+- **Server:** wrap every handler in `app/api/` with `apiHandler(name, handler)` from `@/lib/api`. It requires a session (guests count), passes `user`, and turns errors into translated responses. Return `NextResponse.json({ data })`. Throw `new ApiError(key, HttpStatusCode.<NAME>)` for an expected error, with `key` under `apiErrors` in the message files; add missing codes to the `HttpStatusCode` enum in `lib/api/api-error.ts`. Parse input with a zod schema; a failed parse answers 400. Unexpected errors are logged and answer 500 without details.
+- **Client:** each domain has a react-query-kit `router` in `hooks/api/<domain>.ts`. It calls `caller` from `@/lib/axios`, never `fetch` or axios directly.
+- Put the user id in the variables of any query with personal data, so accounts never share a cache entry.
+- `useWatchlist()` holds the starred stocks. `toggle` updates the screen at once and undoes the change if the request fails.
 
 ### Environment variables
 
@@ -113,7 +122,7 @@ Every database query lives in `lib/dal/<domain>/`: the queries in `<domain>.ts` 
 
 ### Auth (Better Auth)
 
-- `SessionProvider` in `app/[locale]/layout.tsx` shares the session; client components read it with `useSession()` from `@/components/session-provider`. It also creates a guest on the first visit to any page except `/login` and `/signup`, where it could overwrite a login in progress: it calls `signIn.anonymous()`, which stores a `user` row with `isAnonymous: true` and sets an httpOnly session cookie. Check `user.isAnonymous` wherever a real account is required.
+- `SessionProvider` in `app/[locale]/layout.tsx` shares the session; client components read it with `useSession()` from `@/context/session-context`. `GuestSession`, next to it in the layout, creates a guest on the first visit to any page except `/login` and `/signup`, where it could overwrite a login in progress: it calls `signIn.anonymous()`, which stores a `user` row with `isAnonymous: true` and sets an httpOnly session cookie. Check `user.isAnonymous` wherever a real account is required.
 - When a guest logs in or signs up, `onLinkAccount` in `lib/auth.ts` calls `mergeGuestIntoUser`, which moves the guest's rows to the account and deletes the guest in one transaction. The user id changes. **Every new model with an owner id must be moved there**, or its rows are lost at login. If the model is unique per owner (such as `userId` + `symbol`), first delete the guest rows the account already has; otherwise the move throws and the guest can't log in.
 - `proxy.ts` redirects logged-in users from `/login` and `/signup` to the home page of the same language; guests stay. After a login the form calls `window.location.reload()`, and the proxy does the redirect. Don't use `router.refresh()` there, and don't render a link to `/login` for logged-in users: the client router caches the redirect, and `/login` stays unreachable after logout. It reads the full session, because guests have the same cookie. It is only for redirects: still check the session wherever data is read or changed.
 - Await `guestSessionSettled()` before any new sign-in method, so a late guest response can't overwrite the real session.
@@ -147,16 +156,23 @@ All UI, now and in the future, follows the Tessera design system: a teal primary
 - **Shape:** `rounded-control` (buttons, fields), `rounded-surface` (cards), `rounded-tile` (small tiles), `rounded-full` (pills). Shadows are `shadow-float` and `shadow-modal` only.
 - **Type:** Readex Pro, which covers Arabic and Latin. Use `.num` for prices and `.eyebrow` for column labels.
 - **Patterns:** `.dot-backdrop` behind page headings, `.weave` on `bg-primary-deep` panels, a dotted fill under charts.
-- **Reuse first:** `StateMessage` (empty and error states), `PageHeading`, `StockTile`, `LivePrice`, `PriceChange`, `Sparkline`, `StockList`. Company logos aren't used; `StockTile` shows the first letter.
+- **Reuse first:** `Container` (page title, loading and error states with retry), `StateMessage` (empty states), `PageHeading`, `StockTile`, `LivePrice`, `PriceChange`, `Sparkline`, `StockList`, `StarButton`. Company logos aren't used; `StockTile` shows the first letter.
 - Check every new screen in English and Arabic, light and dark, and at phone width.
 
 #### Setup
 
-Tailwind CSS v4 runs through the `@tailwindcss/turbopack` loader rule in `next.config.ts`, so there is no PostCSS config and no `tailwind.config.*`. Theme tokens are defined in `app/globals.css` under `@theme inline`. Dark mode follows `prefers-color-scheme`; there is no `.dark` class.
+Tailwind CSS v4 runs through the `@tailwindcss/turbopack` loader rule in `next.config.ts`, so there is no PostCSS config and no `tailwind.config.*`. Theme tokens are defined in `app/globals.css` under `@theme inline`. Dark mode uses `next-themes`: it follows the system setting until the user picks a theme with `ThemeSwitcher`, and sets `data-theme` on `<html>`, not a `.dark` class. Switch looks with the tokens or `dark:`, never with `prefers-color-scheme`, which ignores the user's choice.
 
 shadcn/ui components (Base UI, `base-nova` style) live in `components/ui/`. Add only the ones you need with `pnpm dlx shadcn@4.24.1 add <name>`, then pin any dependency it adds and restyle the component with Tessera tokens. `rtl` is on in `components.json`, so the CLI writes logical classes. Don't copy components from Radix-based projects or add Radix packages: Base UI and Radix components don't mix.
 
 ## Code style
+
+- Before writing a helper or any general-purpose logic (dates, scales, formatting, debouncing and so on), look for a library that already does it: first in the installed packages, then on npm. If a well-maintained one fits, install it, pinned, instead of writing the code from scratch. For example, `d3-scale` picks the chart's time ticks.
+- One component per file. Only the shadcn files in `components/ui/` hold several.
+- Constants go in `config/constants/<topic>.ts`, not at the top of a component, hook or helper. In the market server they go in `apps/market/src/constants/`.
+- Every context, with its provider and the hooks that read it, goes in `context/<name>-context.tsx`.
+- Wrap data views in `Container` from `@/components/common/container` and pass `isLoading`, `skeleton`, `isError` and `onRetry`, instead of writing those states again.
+- Prefer standard Tailwind classes over arbitrary values, and never share a long class string through a constant; make a component instead. When classes depend on a state or variant, define them with `cva` in the component's own file, not as a class map in `config/constants/`. Lists with columns use `components/ui/table.tsx`.
 
 Build forms with `Form` and `FormInput` from `@/components/form`: `Form` shows the spinner, disables the submit button and displays the root error. Pass `isPending` to keep the spinner during navigation.
 

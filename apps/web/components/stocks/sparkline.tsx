@@ -1,11 +1,8 @@
 "use client";
 
+import { SPARKLINE } from "@/config/constants/chart";
 import { cn } from "cn";
 import { useId } from "react";
-
-const WIDTH = 100;
-const HEIGHT = 32;
-const PADDING = 2;
 
 export function Sparkline({
   prices,
@@ -15,22 +12,23 @@ export function Sparkline({
   className?: string;
 }) {
   const id = useId();
+  const { width, height, padding } = SPARKLINE;
   const first = prices[0] ?? 0;
   const last = prices.at(-1) ?? 0;
   const lowest = Math.min(...prices);
   const range = Math.max(...prices) - lowest || 1;
   const line = prices
     .map((price, index) => {
-      const x = (index / Math.max(1, prices.length - 1)) * WIDTH;
+      const x = (index / Math.max(1, prices.length - 1)) * width;
       const y =
-        HEIGHT - PADDING - ((price - lowest) / range) * (HEIGHT - 2 * PADDING);
+        height - padding - ((price - lowest) / range) * (height - 2 * padding);
       return `${x.toFixed(2)},${y.toFixed(2)}`;
     })
     .join(" L");
 
   return (
     <svg
-      viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+      viewBox={`0 0 ${width} ${height}`}
       preserveAspectRatio="none"
       aria-hidden="true"
       className={cn(
@@ -46,7 +44,7 @@ export function Sparkline({
         </linearGradient>
       </defs>
       <path
-        d={`M${line} L${WIDTH},${HEIGHT} L0,${HEIGHT} Z`}
+        d={`M${line} L${width},${height} L0,${height} Z`}
         fill={`url(#${id})`}
       />
       <path

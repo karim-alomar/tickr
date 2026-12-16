@@ -4,8 +4,7 @@ A mini trading app: live stock prices, price history and a personal watchlist, i
 
 - **Markets:** every stock with its live price, its past 24 hours and a search.
 - **Stock page:** the live price and a chart for 1D, 1W, 1M, 3M, 6M, 1Y and 5Y.
-
-The watchlist isn't built yet.
+- **Watchlist:** star any stock, with or without an account. Your stars move to your account when you sign up or log in.
 
 Prices are simulated on the server and reach the browser over a socket as they change.
 
@@ -42,7 +41,7 @@ You need Node.js 22.12 or newer, [pnpm](https://pnpm.io/installation) and a Post
    | `BETTER_AUTH_SECRET` | A random secret, for example from `openssl rand -base64 32` |
    | `BETTER_AUTH_URL` | The app's URL: `http://localhost:3000` locally |
    | `NEXT_PUBLIC_MARKET_URL` | The market server's URL. Defaults to `http://localhost:4000` |
-   | `NEXT_PUBLIC_API_URL` | Not used yet; leave it empty |
+   | `NEXT_PUBLIC_API_URL` | The web app's API address. Defaults to `/api`, so it can stay empty |
 
    Use `.env`, not `.env.local`: the Prisma CLI doesn't read `.env.local`.
 
@@ -85,7 +84,7 @@ There are no automated tests yet.
 mock provider → provider interface → market server → Socket.IO → web app
 ```
 
-The UI only knows the shared types and the socket, so a real data source can replace the mock without UI changes.
+The UI only knows the shared types and the socket, so a real data source can replace the mock without UI changes. The watchlist doesn't go through the market server: the web app stores it in PostgreSQL.
 
 | Path | Contents |
 | --- | --- |
@@ -97,10 +96,14 @@ Inside `apps/web/`:
 
 | Path | Contents |
 | --- | --- |
-| `app/[locale]/(market)/` | Stock list and stock page |
+| `app/[locale]/(market)/` | Stock list, stock page and watchlist |
 | `app/[locale]/(auth)/` | Login and signup |
 | `app/api/` | Route handlers |
 | `components/` | Shared components; shadcn/ui ones are in `components/ui/` |
+| `context/` | React contexts and their providers |
+| `config/constants/` | Constant values, one file per topic |
+| `hooks/api/` | API calls from the browser, with react-query-kit and axios |
+| `lib/api/` | The wrapper, status codes and error handling for route handlers |
 | `lib/market/` | The socket client |
 | `lib/dal/` | Data access layer: the only place that queries the database |
 | `schemas/` | Zod schemas for forms and queries, shared by client and server code |
