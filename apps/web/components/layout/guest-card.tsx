@@ -1,9 +1,8 @@
 "use client";
 
+import { AuthLink } from "@/components/auth-link";
 import { buttonVariants } from "@/components/ui/button";
 import { useSession } from "@/context/session-context";
-import { Link } from "@/i18n/navigation";
-import { ROUTES } from "@/routes";
 import { cn } from "cn";
 import { useTranslations } from "next-intl";
 
@@ -23,15 +22,15 @@ export function GuestCard() {
             {t("guestDescription")}
           </p>
         </div>
-        <Link
-          href={ROUTES.signup}
+        <AuthLink
+          to="signup"
           className={cn(
             buttonVariants({ variant: "ghost", size: "sm" }),
             "bg-white text-primary-deep hover:bg-white/90 hover:text-primary-deep",
           )}
         >
           {t("signUp")}
-        </Link>
+        </AuthLink>
       </div>
     </div>
   );

@@ -136,6 +136,12 @@ The notable decisions behind Tickr: what was decided, why, and what it changed. 
 - **Why:** inside the DAL, client components had to import from server code, so the DAL needed an exception for its schema files and its barrels couldn't export server-only functions. In a shared folder, the same schema checks a form in the browser and its action on the server, and the DAL is server-only with no exceptions.
 - **What it changed:** `lib/dal/auth/schema.ts` became `schemas/auth.ts`, and `lib/dal/user/schema.ts` became `schemas/user.ts`. Schemas stay pure: only zod, types and constants from `@tickr/shared`, no imports from `lib/dal`, `lib/prisma` or `server-only`, and no database checks.
 
+### Login returns to the page you came from
+
+- **Decision:** links to `/login` and `/signup` carry the current page in `callbackUrl`, and the proxy redirects there after login. The path has no language prefix, so it opens in the language used on the login page.
+- **Why:** someone who logs in from a stock page expects to land on that stock again, not on the home page.
+- **What it changed:** use `AuthLink` for these links. Only paths inside Tickr are accepted; anything else goes to the home page, so a crafted link can't send people to another site after login.
+
 ## Design
 
 ### The Tessera design system
