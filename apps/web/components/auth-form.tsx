@@ -1,5 +1,6 @@
 "use client";
 
+import { AuthLink } from "@/components/auth-link";
 import { Form, FormInput } from "@/components/form";
 import {
   Card,
@@ -10,10 +11,8 @@ import {
 } from "@/components/ui/card";
 import { FieldDescription } from "@/components/ui/field";
 import { useAuthErrorMessage } from "@/hooks/use-auth-error-message";
-import { Link } from "@/i18n/navigation";
 import { authClient } from "@/lib/auth-client";
 import { guestSessionSettled } from "@/lib/guest-session";
-import { ROUTES } from "@/routes";
 import {
   type AuthValues,
   createLoginSchema,
@@ -70,9 +69,9 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
             <FieldDescription className="text-center">
               {t.rich(isSignup ? "signupFooter" : "loginFooter", {
                 link: (chunks) => (
-                  <Link href={isSignup ? ROUTES.login : ROUTES.signup}>
+                  <AuthLink to={isSignup ? "login" : "signup"}>
                     {chunks}
-                  </Link>
+                  </AuthLink>
                 ),
               })}
             </FieldDescription>

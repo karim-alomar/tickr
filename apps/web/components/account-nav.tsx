@@ -1,13 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { AuthLink } from "@/components/auth-link";
 import { useSession } from "@/context/session-context";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Link } from "@/i18n/navigation";
 import { authClient } from "@/lib/auth-client";
-import { ROUTES } from "@/routes";
 import { LogOutIcon } from "lucide-react";
 
 export function AccountNav() {
@@ -41,8 +40,8 @@ export function AccountNav() {
   }
 
   return (
-    <Link href={ROUTES.login} className={buttonVariants()}>
+    <AuthLink to="login" className={buttonVariants()}>
       {t("logIn")}
-    </Link>
+    </AuthLink>
   );
 }
