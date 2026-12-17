@@ -1,22 +1,65 @@
+<div align="center">
+
+<img src="apps/web/app/icon.svg" width="72" height="72" alt="">
+
 # Tickr
 
-A mini trading app: live stock prices, price history and a personal watchlist, in English and Arabic, light and dark.
+**A mini trading app: live stock prices, price history and a personal watchlist,<br>in English and Arabic, light and dark.**
+
+<p>
+  <a href="https://github.com/karim-alomar/tickr/actions/workflows/code-checks.yml"><img src="https://github.com/karim-alomar/tickr/actions/workflows/code-checks.yml/badge.svg" alt="code-checks status"></a>
+  <img src="https://img.shields.io/badge/Next.js%2016-0b0d1a?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js 16">
+  <img src="https://img.shields.io/badge/React%2019-387671?style=flat-square&logo=react&logoColor=white" alt="React 19">
+  <img src="https://img.shields.io/badge/TypeScript-387671?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript">
+  <img src="https://img.shields.io/badge/Socket.IO-0b0d1a?style=flat-square&logo=socketdotio&logoColor=white" alt="Socket.IO">
+  <img src="https://img.shields.io/badge/Prisma%207-387671?style=flat-square&logo=prisma&logoColor=white" alt="Prisma 7">
+  <img src="https://img.shields.io/badge/Tailwind%20CSS%204-387671?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4">
+</p>
+
+**[Open the live app → tickr1.vercel.app](https://tickr1.vercel.app)**
+
+[Features](#features) · [Run it locally](#run-it-locally) · [Commands](#commands) · [How it fits together](#how-it-fits-together) · [Built with AI](#built-with-ai) · [Contributing](#contributing)
+
+</div>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/markets-dark.png">
+  <img src="docs/images/markets-light.png" alt="The Markets page: market breadth, top gainer and loser, the live stock list and the watchlist">
+</picture>
+
+## Features
 
 - **Markets:** every stock with its live price, its past 24 hours and a search.
-- **Stock page:** the live price and a chart for 1D, 1W, 1M, 3M, 6M, 1Y and 5Y.
+- **Stock page:** the live price and a chart for 1D, 1W, 1M, 3M, 6M, 1Y and 5Y. Drag across the chart to measure the move between two points.
 - **Watchlist:** star any stock, with or without an account. Your stars move to your account when you sign up or log in.
 
-Prices are simulated on the server and reach the browser over a socket as they change.
+> [!NOTE]
+> Prices are simulated on the server and reach the browser over a socket as they change. They are not real market data.
+
+### Stock page
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/stock-dark.png">
+  <img src="docs/images/stock-light.png" alt="The Nvidia page: live price, start, high and low, and the one-day price chart">
+</picture>
+
+### Watchlist and Arabic
+
+| Watchlist | Arabic, right to left |
+| :---: | :---: |
+| <img src="docs/images/watchlist.png" alt="The watchlist page with four starred stocks"> | <img src="docs/images/arabic.png" alt="The Markets page in Arabic, laid out right to left"> |
 
 ## Stack
 
-- pnpm workspaces and TypeScript
-- Next.js 16 (App Router, Cache Components) and React 19
-- Socket.IO, in a standalone market server
-- PostgreSQL on Neon, through Prisma 7
-- Better Auth, with guest sessions
-- next-intl for English and Arabic (right to left)
-- Tailwind CSS 4, shadcn/ui and Recharts, themed with the Tessera design system
+| Area | Built with |
+| --- | --- |
+| Workspace | pnpm workspaces and TypeScript |
+| Web app | Next.js 16 (App Router, Cache Components) and React 19 |
+| Live prices | Socket.IO, in a standalone market server |
+| Database | PostgreSQL on Neon, through Prisma 7 |
+| Accounts | Better Auth, with guest sessions |
+| Languages | next-intl for English and Arabic (right to left) |
+| Interface | Tailwind CSS 4, shadcn/ui and Recharts, themed with the Tessera design system |
 
 ## Run it locally
 
@@ -80,8 +123,11 @@ There are no automated tests yet.
 
 ## How it fits together
 
-```
-mock provider → provider interface → market server → Socket.IO → web app
+```mermaid
+flowchart LR
+  mock[Mock provider] --> provider[Provider interface] --> market[Market server]
+  market -- Socket.IO --> web[Web app]
+  web <-- Watchlist and accounts --> db[(PostgreSQL)]
 ```
 
 The UI only knows the shared types and the socket, so a real data source can replace the mock without UI changes. The watchlist doesn't go through the market server: the web app stores it in PostgreSQL.
@@ -111,6 +157,37 @@ Inside `apps/web/`:
 | `routes/` | Page paths |
 | `prisma/` | Database schema and migrations |
 | `proxy.ts` | Redirects for logged-in users, and language routing |
+
+## Built with AI
+
+Tickr was built with Claude: in conversation to plan the architecture, compare options and review decisions, and with Claude Code in the repository to write code, run the checks and open pull requests. Agents leave their changes uncommitted, so every change is read before it is committed, and every change goes through a pull request.
+
+What guides the agent lives in the repository, so every person and agent works with the same rules:
+
+| File | Purpose |
+| --- | --- |
+| [`CLAUDE.md`](CLAUDE.md) | Architecture, conventions and rules, for agents and people |
+| [`docs/decisions.md`](docs/decisions.md) | Every notable decision, with the reason and what it changed |
+| [`.claude/skills/`](.claude/skills/) | Procedures the agent follows step by step (below) |
+| [`docs/ai-workflow.md`](docs/ai-workflow.md) | How the work was done, and where the AI was corrected |
+
+### Skills
+
+A skill is a written procedure in `.claude/skills/<name>/SKILL.md`. Claude Code loads it when a task matches its description, or when you call it by name, so a multi-step job is done the same way every time.
+
+| Skill | What it does | When to use it |
+| --- | --- | --- |
+| [`finalize`](.claude/skills/finalize/SKILL.md) | Runs lint and the type check (and the build when routes, config or dependencies changed), commits on a feature branch with a Conventional Commits message, pushes, opens a pull request into `dev`, waits for `code-checks` and `trivy`, then reviews the diff against `CLAUDE.md` and fixes what it finds. It merges only when asked, and never releases to `main`. | `/finalize` when a change is ready, or "finalize and merge" |
+| [`add-owned-model`](.claude/skills/add-owned-model/SKILL.md) | Adds a new kind of per-user data end to end, following the watchlist: the Prisma model and migration, the schema, the data access layer, the route handler, the react-query-kit hooks, the text in both languages, and the step that is easiest to forget: moving a guest's rows to their account when they log in. | Any request to store something per user, such as price alerts or notes |
+
+### Where the AI was corrected
+
+The AI's first answer was usually reasonable but sometimes missed a constraint of this project. Two examples:
+
+- **Prisma 8 by accident.** Installing `prisma` without a version pulled a Prisma 8 release candidate with a different API. It was replaced with Prisma 7, and `CLAUDE.md` now says to always install `@7`.
+- **A race between guest and login.** The automatic guest sign-in could finish after a real login and overwrite its session. Guests are no longer created on the login and signup pages, and the form waits for any pending guest sign-in first.
+
+Each correction became a rule in `CLAUDE.md` or an entry in `docs/decisions.md`. The full list is in [docs/ai-workflow.md](docs/ai-workflow.md).
 
 ## Contributing
 
