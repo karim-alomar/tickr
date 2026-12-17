@@ -180,6 +180,15 @@ All zod schemas, for forms and queries, live in `schemas/<domain>.ts`, shared by
 
 Don't add code comments on your own; write them only when the user asks. Leave existing and generated comments as they are.
 
+## Skills
+
+Two procedures live in `.claude/skills/`. Use them instead of doing those jobs from memory:
+
+- **`add-owned-model`**: use it for every new model that belongs to a user or guest, such as alerts, notes or saved settings. It covers the model, migration, schema, DAL, route handler, react-query-kit hooks, both message files and the guest merge in `mergeGuestIntoUser`. Read the watchlist files it points to before writing new ones.
+- **`finalize`**: use it only when the user asks to ship a change (`/finalize`, "finalize", "ship this"). It commits on a feature branch, opens a pull request into `dev`, waits for the checks and reviews the diff against this file. It merges only when the user asks in the same request, and never touches `main`.
+
+When a skill and this file disagree, this file wins; update the skill in the same change.
+
 ## Git workflow
 
 Every change goes feature branch → `dev` → `main`. Never commit or push directly to `dev` or `main`.
