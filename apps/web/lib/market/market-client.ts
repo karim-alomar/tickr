@@ -11,7 +11,11 @@ import { io, type Socket } from "socket.io-client";
 
 type MarketSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
 
-export type MarketStatus = "connecting" | "connected" | "disconnected";
+export enum MarketStatus {
+  Connecting = "connecting",
+  Connected = "connected",
+  Disconnected = "disconnected",
+}
 
 export type LiveQuote = Quote & { direction: "up" | "down" | null };
 
@@ -20,7 +24,7 @@ export type MarketClient = ReturnType<typeof createMarketClient>;
 export function createMarketClient(url: string) {
   let socket: MarketSocket | null = null;
   let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
-  let status: MarketStatus = "connecting";
+  let status: MarketStatus = MarketStatus.Connecting;
   const quotes = new Map<StockSymbol, LiveQuote>();
   let quoteList: readonly LiveQuote[] = [];
   const trends = new Map<StockSymbol, readonly number[]>();
@@ -50,10 +54,10 @@ export function createMarketClient(url: string) {
     });
     socket = current;
 
-    current.on("connect", () => setStatus("connected"));
-    current.on("connect_error", () => setStatus("disconnected"));
+    current.on("connect", () => setStatus(MarketStatus.Connected));
+    current.on("connect_error", () => setStatus(MarketStatus.Disconnected));
     current.on("disconnect", (reason) => {
-      setStatus("disconnected");
+      setStatus(MarketStatus.Disconnected);
       if (reason === "io server disconnect") {
         reconnectTimer = setTimeout(() => current.connect(), RECONNECT_DELAY);
       }
@@ -78,7 +82,7 @@ export function createMarketClient(url: string) {
     socket?.removeAllListeners();
     socket?.disconnect();
     socket = null;
-    status = "connecting";
+    status = MarketStatus.Connecting;
   }
 
   async function getHistory(request: HistoryRequest): Promise<PricePoint[]> {
