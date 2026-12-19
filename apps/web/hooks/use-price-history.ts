@@ -1,9 +1,7 @@
 "use client";
 
-import {
-  useMarketClient,
-  useMarketStatus,
-} from "@/context/market-context";
+import { useMarketClient, useMarketStatus } from "@/context/market-context";
+import { MarketStatus } from "@/lib/market/market-client";
 import {
   appendPrice,
   type Period,
@@ -30,7 +28,7 @@ export function usePriceHistory(
   period: Period,
 ): PriceHistory {
   const client = useMarketClient();
-  const isConnected = useMarketStatus() === "connected";
+  const isConnected = useMarketStatus() === MarketStatus.Connected;
   const [history, setHistory] = useState<History | null>(null);
   const [failedRequest, setFailedRequest] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -49,7 +47,11 @@ export function usePriceHistory(
           symbol,
           period,
           points: quote
-            ? appendPrice(points, { time: quote.time, price: quote.price }, period)
+            ? appendPrice(
+                points,
+                { time: quote.time, price: quote.price },
+                period,
+              )
             : points,
         });
         setFailedRequest(null);

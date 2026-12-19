@@ -11,6 +11,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useHasQuotes, useMarketStatus } from "@/context/market-context";
+import { MarketStatus } from "@/lib/market/market-client";
 import type { Stock } from "@tickr/shared";
 import { CloudOffIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -28,11 +29,13 @@ export function StockList({ stocks, label, toolbar, empty }: StockListProps) {
   const tConnection = useTranslations("connection");
   const hasQuotes = useHasQuotes();
   const status = useMarketStatus();
-  const isUnavailable = !hasQuotes && status === "disconnected";
+  const isUnavailable = !hasQuotes && status === MarketStatus.Disconnected;
 
   return (
     <Card className="gap-0 py-0">
-      {toolbar && <div className="border-b border-line p-4 sm:px-5">{toolbar}</div>}
+      {toolbar && (
+        <div className="border-b border-line p-4 sm:px-5">{toolbar}</div>
+      )}
       {isUnavailable ? (
         <StateMessage
           icon={CloudOffIcon}
