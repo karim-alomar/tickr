@@ -2,7 +2,11 @@
 
 import { clientEnv } from "@/config/env/client";
 import { NO_QUOTES } from "@/config/constants/market";
-import { createMarketClient, type MarketClient } from "@/lib/market/market-client";
+import {
+  createMarketClient,
+  MarketStatus,
+  type MarketClient,
+} from "@/lib/market/market-client";
 import type { StockSymbol } from "@tickr/shared";
 import {
   createContext,
@@ -28,7 +32,7 @@ export function useMarketStatus() {
   return useSyncExternalStore(
     client.subscribe,
     client.getStatus,
-    () => "connecting" as const,
+    (): MarketStatus => MarketStatus.Connecting,
   );
 }
 

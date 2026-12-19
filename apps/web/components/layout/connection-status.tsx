@@ -1,6 +1,7 @@
 "use client";
 
 import { useMarketStatus } from "@/context/market-context";
+import { MarketStatus } from "@/lib/market/market-client";
 import { cva } from "class-variance-authority";
 import { useTranslations } from "next-intl";
 
@@ -34,7 +35,7 @@ export function ConnectionStatus() {
   return (
     <span role="status" className={pill({ status })}>
       <span className="relative flex size-2" aria-hidden="true">
-        {status === "connected" && (
+        {status === MarketStatus.Connected && (
           <span className="absolute inset-0 animate-ping rounded-full bg-success opacity-60" />
         )}
         <span className={dot({ status })} />
