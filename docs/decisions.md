@@ -26,7 +26,7 @@ The notable decisions behind Tickr: what was decided, why, and what it changed. 
 
 - **Decision:** the web app asks for a chart with a `market:history` event and gets the points back as the reply, on the same connection as the live prices.
 - **Why:** the browser needs one connection for all market data, with one disconnected state.
-- **What it changed:** the server and the browser add prices to a chart with the same function, `appendPrice` in `@tickr/shared`. Reconnecting loads the chart again.
+- **What it changed:** the server and the browser add prices to a chart with the same function, `appendPrice` in `@tickr/shared`. Reconnecting loads the chart again. `usePriceHistory` runs the request through React Query, which handles loading, errors and retry, and live prices are added to the cached chart with `setQueryData`. The query is dropped as soon as no screen shows it, so a chart from the cache can never fall behind the live price. A failed request throws a `RequestError` with an empty message, like an HTTP request that got no answer. The server checks the request with a zod schema in `apps/market/src/schemas/`.
 
 ### The watchlist loads in the browser
 
