@@ -40,6 +40,12 @@ The notable decisions behind Tickr: what was decided, why, and what it changed. 
 - **Why:** it is the pattern of our other projects. React Query handles caching, retries and shared state, so the watchlist needs no provider of its own. The wrapper gives every route the same session check and the same error shape.
 - **What it changed:** the watchlist's server action became a `PUT` route. Error responses are translated with the `Accept-Language` header, and unexpected errors never show their details. `Container` shows loading and error states on the page with a retry button, so the rest of the page keeps working.
 
+### One error type for failed requests
+
+- **Decision:** an axios response interceptor in `lib/axios.ts` turns every failed request into a `RequestError` with the server's translated message and the HTTP status. React Query is told, in `global.d.ts`, that its errors are `RequestError`. This replaced the `getErrorMessage` and `getErrorStatus` helpers.
+- **Why:** with the helpers, every place that showed an error had to remember to call them, and `error.message` gave axios's English text (`Network Error`). Now the plain `error.message` is right everywhere, and the types say so without casts.
+- **What it changed:** hooks read `error.message` and `error.status` directly. When the server didn't answer, `message` is empty, so a toast shows only its own translated title. The axios error stays in `error.cause` for debugging.
+
 ### No trading features
 
 - **Decision:** buying, selling and portfolios are out of scope.

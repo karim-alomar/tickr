@@ -78,6 +78,7 @@ Everything except live market data goes through route handlers, called with axio
 
 - **Server:** wrap every handler in `app/api/` with `apiHandler(name, handler)` from `@/lib/api`. It requires a session (guests count), passes `user`, and turns errors into translated responses. Return `NextResponse.json({ data })`. Throw `new ApiError(key, HttpStatusCode.<NAME>)` for an expected error, with `key` under `apiErrors` in the message files; add missing codes to the `HttpStatusCode` enum in `lib/api/api-error.ts`. Parse input with a zod schema; a failed parse answers 400. Unexpected errors are logged and answer 500 without details.
 - **Client:** each domain has a react-query-kit `router` in `hooks/api/<domain>.ts`. It calls `caller` from `@/lib/axios`, never `fetch` or axios directly.
+- A failed request rejects with a `RequestError` (`lib/request-error.ts`), and React Query types every `error` as one (registered in `global.d.ts`). `error.message` is the server's translated message, or empty when there is no answer (network down, timeout), and `error.status` is the HTTP status if there is one. Show `error.message` next to your own translated text, never alone; the original axios error is in `error.cause`.
 - Put the user id in the variables of any query with personal data, so accounts never share a cache entry.
 - `useWatchlist()` holds the starred stocks. `toggle` updates the screen at once and undoes the change if the request fails.
 
