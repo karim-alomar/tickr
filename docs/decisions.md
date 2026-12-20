@@ -136,6 +136,18 @@ The notable decisions behind Tickr: what was decided, why, and what it changed. 
 - **Why:** forms share the same loading and error behaviour instead of each repeating it.
 - **What it changed:** `Form` shows the spinner, blocks double submits and displays the general error.
 
+### Request and form states come from the libraries
+
+- **Decision:** a request's loading, error and retry states come from React Query, and a form's values, rules and submit state from React Hook Form and zod. Neither is written by hand with `useState`. Some of the rules come from our other projects: fields go through wrappers in `components/form/`, a form is filled from fetched data with the `values` option, and custom hooks live in `hooks/`.
+- **Why:** state written by hand repeats what the libraries already do, and it is where bugs hide: a stale response, a spinner that never stops, a retry that doesn't reset the error. With one way to do it, someone new reads every screen the same way.
+- **What it changed:** `usePriceHistory` was the one hook with its own request state, and PR #20 moved it to React Query. The rules are written in `CLAUDE.md` under "Code style".
+
+### Someone else's data is not found
+
+- **Decision:** a request for a row the user doesn't own answers 404 with the same message as a row that doesn't exist.
+- **Why:** a different answer would tell anyone who guesses ids that someone else's data exists.
+- **What it changed:** nothing yet, because no route reads a row by id. The rule is in `CLAUDE.md` under "HTTP APIs", for the first route that does.
+
 ### Zod schemas live in `schemas/`
 
 - **Decision:** every zod schema, for forms and queries, lives in `schemas/<domain>.ts`. PR #3 had them in `schema/`, and PR #4 moved them into the DAL; this moved them out again.
