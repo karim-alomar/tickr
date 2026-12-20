@@ -68,7 +68,7 @@ Every page lives under `app/[locale]/`, whose `layout.tsx` is the root layout. `
 
 - `apps/market/src/providers/provider.ts` is the provider interface and `providers/mock/` the only implementation. `apps/market/src/index.ts` picks the provider, so a real one is swapped in there.
 - On connection the server sends `market:snapshot`, then `market:quotes` with only the stocks that changed. The web app asks for a chart with `market:history`, which replies on the same socket.
-- `MarketProvider` in `app/[locale]/(market)/layout.tsx` owns the one socket. Read prices with `useQuote`, `useQuotes` (all stocks), `useTrend` and `useMarketStatus` from `@/context/market-context`, and charts with `usePriceHistory`. Never open another socket.
+- `MarketProvider` in `app/[locale]/(market)/layout.tsx` owns the one socket. Read prices with `useQuote`, `useQuotes` (all stocks), `useTrend` and `useMarketStatus` from `@/context/market-context`, and charts with `usePriceHistory`, a React Query query over the socket. Never open another socket.
 - `appendPrice` in `@tickr/shared` adds a price to a chart, on the server and in the browser. Always use it, so the chart's last point stays equal to the live price.
 - Format prices, changes and dates with `useMarketFormat()`. Prices look the same in both languages (`$262.40`), and charts always run left to right.
 
