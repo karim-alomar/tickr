@@ -1,7 +1,6 @@
 "use client";
 
 import { useSession } from "@/context/session-context";
-import { getErrorMessage } from "@/lib/axios";
 import { watchlistService } from "@/hooks/api/watchlist";
 import { useQueryClient } from "@tanstack/react-query";
 import type { StockSymbol } from "@tickr/shared";
@@ -49,7 +48,7 @@ export function useWatchlist() {
           withStar(current, symbol, !starred),
         );
       }
-      toast.error(t("updateError"), { description: getErrorMessage(error) });
+      toast.error(t("updateError"), { description: error.message });
     },
   });
 

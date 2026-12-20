@@ -1,4 +1,5 @@
 import { clientEnv } from "@/config/env/client";
+import { RequestError } from "@/lib/request-error";
 import type { ApiErrorResponse, ApiResponse } from "@/types/api";
 import Axios, { type AxiosRequestConfig } from "axios";
 
@@ -13,15 +14,18 @@ axios.interceptors.request.use((config) => {
   return config;
 });
 
-export function getErrorStatus(error: unknown) {
-  return Axios.isAxiosError(error) ? error.response?.status : undefined;
-}
-
-export function getErrorMessage(error: unknown) {
-  return Axios.isAxiosError<Partial<ApiErrorResponse>>(error)
-    ? error.response?.data?.message?.error.title
+axios.interceptors.response.use(undefined, (error: unknown) => {
+  const response = Axios.isAxiosError<Partial<ApiErrorResponse>>(error)
+    ? error.response
     : undefined;
-}
+  return Promise.reject(
+    new RequestError(
+      response?.data?.message?.error.title ?? "",
+      response?.status,
+      error,
+    ),
+  );
+});
 
 export async function caller<T>(config: AxiosRequestConfig): Promise<T> {
   const response = await axios.request<ApiResponse<T>>(config);
