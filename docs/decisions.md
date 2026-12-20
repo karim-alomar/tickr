@@ -26,7 +26,7 @@ The notable decisions behind Tickr: what was decided, why, and what it changed. 
 
 - **Decision:** the web app asks for a chart with a `market:history` event and gets the points back as the reply, on the same connection as the live prices.
 - **Why:** the browser needs one connection for all market data, with one disconnected state.
-- **What it changed:** the server and the browser add prices to a chart with the same function, `appendPrice` in `@tickr/shared`. Reconnecting loads the chart again.
+- **What it changed:** the server and the browser add prices to a chart with the same function, `appendPrice` in `@tickr/shared`. Reconnecting loads the chart again. `usePriceHistory` runs the request through React Query, which handles loading, errors and retry, and live prices are added to the cached chart with `setQueryData`. The query is dropped as soon as no screen shows it, so a chart from the cache can never fall behind the live price. A failed request throws a `RequestError` with an empty message, like an HTTP request that got no answer. The server checks the request with a zod schema in `apps/market/src/schemas/`.
 
 ### The watchlist loads in the browser
 
@@ -39,6 +39,12 @@ The notable decisions behind Tickr: what was decided, why, and what it changed. 
 - **Decision:** the browser calls our API routes through react-query-kit routers in `hooks/api/`, with one axios client. The routes share one wrapper, `apiHandler`. Live prices and price history stay on the socket.
 - **Why:** it is the pattern of our other projects. React Query handles caching, retries and shared state, so the watchlist needs no provider of its own. The wrapper gives every route the same session check and the same error shape.
 - **What it changed:** the watchlist's server action became a `PUT` route. Error responses are translated with the `Accept-Language` header, and unexpected errors never show their details. `Container` shows loading and error states on the page with a retry button, so the rest of the page keeps working.
+
+### One error type for failed requests
+
+- **Decision:** an axios response interceptor in `lib/axios.ts` turns every failed request into a `RequestError` with the server's translated message and the HTTP status. React Query is told, in `global.d.ts`, that its errors are `RequestError`. This replaced the `getErrorMessage` and `getErrorStatus` helpers.
+- **Why:** with the helpers, every place that showed an error had to remember to call them, and `error.message` gave axios's English text (`Network Error`). Now the plain `error.message` is right everywhere, and the types say so without casts.
+- **What it changed:** hooks read `error.message` and `error.status` directly. When the server didn't answer, `message` is empty, so a toast shows only its own translated title. The axios error stays in `error.cause` for debugging.
 
 ### No trading features
 
@@ -129,6 +135,18 @@ The notable decisions behind Tickr: what was decided, why, and what it changed. 
 - **Decision:** build every form with `Form` and `FormInput`, on React Hook Form and zod (PR #3).
 - **Why:** forms share the same loading and error behaviour instead of each repeating it.
 - **What it changed:** `Form` shows the spinner, blocks double submits and displays the general error.
+
+### Request and form states come from the libraries
+
+- **Decision:** a request's loading, error and retry states come from React Query, and a form's values, rules and submit state from React Hook Form and zod. Neither is written by hand with `useState`. Some of the rules come from our other projects: fields go through wrappers in `components/form/`, a form is filled from fetched data with the `values` option, and custom hooks live in `hooks/`.
+- **Why:** state written by hand repeats what the libraries already do, and it is where bugs hide: a stale response, a spinner that never stops, a retry that doesn't reset the error. With one way to do it, someone new reads every screen the same way.
+- **What it changed:** `usePriceHistory` was the one hook with its own request state, and PR #20 moved it to React Query. The rules are written in `CLAUDE.md` under "Code style".
+
+### Someone else's data is not found
+
+- **Decision:** a request for a row the user doesn't own answers 404 with the same message as a row that doesn't exist.
+- **Why:** a different answer would tell anyone who guesses ids that someone else's data exists.
+- **What it changed:** nothing yet, because no route reads a row by id. The rule is in `CLAUDE.md` under "HTTP APIs", for the first route that does.
 
 ### Zod schemas live in `schemas/`
 

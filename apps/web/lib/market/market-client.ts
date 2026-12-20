@@ -7,6 +7,7 @@ import type {
   ServerToClientEvents,
   StockSymbol,
 } from "@tickr/shared";
+import { RequestError } from "@/lib/request-error";
 import { io, type Socket } from "socket.io-client";
 
 type MarketSocket = Socket<ServerToClientEvents, ClientToServerEvents>;
@@ -82,17 +83,22 @@ export function createMarketClient(url: string) {
     socket?.removeAllListeners();
     socket?.disconnect();
     socket = null;
-    status = MarketStatus.Connecting;
+    setStatus(MarketStatus.Connecting);
   }
 
   async function getHistory(request: HistoryRequest): Promise<PricePoint[]> {
-    if (!socket) throw new Error("The market client is not connected");
-    const response = await socket
-      .timeout(HISTORY_TIMEOUT)
-      .emitWithAck("market:history", request);
-    if (!response.ok)
-      throw new Error(`Price history failed: ${response.error}`);
-    return response.points;
+    try {
+      if (!socket) throw new Error("The market client is not connected");
+      const response = await socket
+        .timeout(HISTORY_TIMEOUT)
+        .emitWithAck("market:history", request);
+      if (!response.ok) {
+        throw new Error(`Price history failed: ${response.error}`);
+      }
+      return response.points;
+    } catch (error) {
+      throw new RequestError("", undefined, error);
+    }
   }
 
   return {

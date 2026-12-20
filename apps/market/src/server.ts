@@ -1,25 +1,17 @@
-import {
-  type ClientToServerEvents,
-  type HistoryRequest,
-  type HistoryResponse,
-  isPeriod,
-  isStockSymbol,
-  type ServerToClientEvents,
+import type {
+  ClientToServerEvents,
+  HistoryResponse,
+  ServerToClientEvents,
 } from "@tickr/shared";
 import { createServer } from "node:http";
 import { Server } from "socket.io";
 import type { MarketDataProvider } from "./providers/provider";
+import { historyRequestSchema } from "./schemas/history";
 
 type MarketServerOptions = {
   provider: MarketDataProvider;
   webOrigins: string[];
 };
-
-function isHistoryRequest(value: unknown): value is HistoryRequest {
-  if (typeof value !== "object" || value === null) return false;
-  const { symbol, period } = value as Record<string, unknown>;
-  return isStockSymbol(symbol) && isPeriod(period);
-}
 
 export function createMarketServer({
   provider,
@@ -36,11 +28,11 @@ export function createMarketServer({
   });
 
   async function readHistory(request: unknown): Promise<HistoryResponse> {
-    if (!isHistoryRequest(request)) {
-      return { ok: false, error: "invalid_request" };
-    }
+    const parsed = historyRequestSchema.safeParse(request);
+    if (!parsed.success) return { ok: false, error: "invalid_request" };
     try {
-      const points = await provider.getHistory(request.symbol, request.period);
+      const { symbol, period } = parsed.data;
+      const points = await provider.getHistory(symbol, period);
       return { ok: true, points };
     } catch (error) {
       console.error("Could not read price history", error);

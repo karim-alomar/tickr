@@ -68,7 +68,7 @@ Every page lives under `app/[locale]/`, whose `layout.tsx` is the root layout. `
 
 - `apps/market/src/providers/provider.ts` is the provider interface and `providers/mock/` the only implementation. `apps/market/src/index.ts` picks the provider, so a real one is swapped in there.
 - On connection the server sends `market:snapshot`, then `market:quotes` with only the stocks that changed. The web app asks for a chart with `market:history`, which replies on the same socket.
-- `MarketProvider` in `app/[locale]/(market)/layout.tsx` owns the one socket. Read prices with `useQuote`, `useQuotes` (all stocks), `useTrend` and `useMarketStatus` from `@/context/market-context`, and charts with `usePriceHistory`. Never open another socket.
+- `MarketProvider` in `app/[locale]/(market)/layout.tsx` owns the one socket. Read prices with `useQuote`, `useQuotes` (all stocks), `useTrend` and `useMarketStatus` from `@/context/market-context`, and charts with `usePriceHistory`, a React Query query over the socket. Never open another socket.
 - `appendPrice` in `@tickr/shared` adds a price to a chart, on the server and in the browser. Always use it, so the chart's last point stays equal to the live price.
 - Format prices, changes and dates with `useMarketFormat()`. Prices look the same in both languages (`$262.40`), and charts always run left to right.
 
@@ -76,8 +76,9 @@ Every page lives under `app/[locale]/`, whose `layout.tsx` is the root layout. `
 
 Everything except live market data goes through route handlers, called with axios and react-query-kit. Market data stays on the socket.
 
-- **Server:** wrap every handler in `app/api/` with `apiHandler(name, handler)` from `@/lib/api`. It requires a session (guests count), passes `user`, and turns errors into translated responses. Return `NextResponse.json({ data })`. Throw `new ApiError(key, HttpStatusCode.<NAME>)` for an expected error, with `key` under `apiErrors` in the message files; add missing codes to the `HttpStatusCode` enum in `lib/api/api-error.ts`. Parse input with a zod schema; a failed parse answers 400. Unexpected errors are logged and answer 500 without details.
+- **Server:** wrap every handler in `app/api/` with `apiHandler(name, handler)` from `@/lib/api`. It requires a session (guests count), passes `user`, and turns errors into translated responses. Return `NextResponse.json({ data })`. Throw `new ApiError(key, HttpStatusCode.<NAME>)` for an expected error, with `key` under `apiErrors` in the message files; add missing codes to the `HttpStatusCode` enum in `lib/api/api-error.ts`. Parse input with a zod schema; a failed parse answers 400. Unexpected errors are logged and answer 500 without details. A request for a row the user doesn't own answers 404 with the same message as a row that doesn't exist, so a response never tells anyone that someone else's data exists; add `NOT_FOUND` to `HttpStatusCode` with the first route that needs it.
 - **Client:** each domain has a react-query-kit `router` in `hooks/api/<domain>.ts`. It calls `caller` from `@/lib/axios`, never `fetch` or axios directly.
+- A failed request rejects with a `RequestError` (`lib/request-error.ts`), and React Query types every `error` as one (registered in `global.d.ts`). `error.message` is the server's translated message, or empty when there is no answer (network down, timeout), and `error.status` is the HTTP status if there is one. Show `error.message` next to your own translated text, never alone; the original axios error is in `error.cause`.
 - Put the user id in the variables of any query with personal data, so accounts never share a cache entry.
 - `useWatchlist()` holds the starred stocks. `toggle` updates the screen at once and undoes the change if the request fails.
 
@@ -172,9 +173,18 @@ shadcn/ui components (Base UI, `base-nova` style) live in `components/ui/`. Add 
 - Constants go in `config/constants/<topic>.ts`, not at the top of a component, hook or helper. In the market server they go in `apps/market/src/constants/`.
 - Every context, with its provider and the hooks that read it, goes in `context/<name>-context.tsx`.
 - Wrap data views in `Container` from `@/components/common/container` and pass `isLoading`, `skeleton`, `isError` and `onRetry`, instead of writing those states again.
+- Every request, over HTTP or the socket, goes through React Query (react-query-kit routers, `useQuery` or `useMutation`), and its loading, error and retry states come from there: `isPending`, `isError`, `isPlaceholderData`, `refetch` and the mutation's `isPending`. Never keep a request's state in `useState` (`isLoading`, `hasError`, an attempt counter) or guard against a stale response with an `isCurrent` flag; React Query already cancels and dedupes. A hook may combine a query's state with another source, as `useWatchlist` does with the guest session, but it derives the result while rendering and never stores it. The exceptions are live prices from the socket store (`useSyncExternalStore` in `context/market-context.tsx`) and Better Auth's `useSession`, which keep their own state.
+- Every other custom hook goes in `hooks/`, one per file, named `use-<name>.ts` after the hook it exports, never inside `components/`. React Query routers go in `hooks/api/`, and the hooks that read a context stay in its `context/` file.
 - Prefer standard Tailwind classes over arbitrary values, and never share a long class string through a constant; make a component instead. When classes depend on a state or variant, define them with `cva` in the component's own file, not as a class map in `config/constants/`. Lists with columns use `components/ui/table.tsx`.
 
-Build forms with `Form` and `FormInput` from `@/components/form`: `Form` shows the spinner, disables the submit button and displays the root error. Pass `isPending` to keep the spinner during navigation.
+Every form uses React Hook Form and zod:
+
+- Call `useForm` with `zodResolver` and a schema from `schemas/`. Never keep field values in `useState`.
+- Build it with `Form` and `FormInput` from `@/components/form`. `Form` shows the spinner, disables the submit button and displays the root error. Don't put together the `Field` parts of `components/ui/field.tsx` in a feature component: if no wrapper fits, add one to `components/form/`. A widget without a wrapper joins the same form through `Controller`.
+- The submit state comes from `formState.isSubmitting`, which `Form` reads itself, or from a mutation's `isPending`, passed as `isPending`. Pass `isPending` to keep the spinner during navigation too. Never track it with `useState`.
+- Every rule for a field lives in its zod schema. Don't check a length in the component or write a `maxLength` number there; read limits from the schema.
+- To fill a form from fetched data, pass the data as `useForm`'s `values` option, not `useEffect` with `reset`.
+- Search and filter inputs aren't forms, and don't need this.
 
 All zod schemas, for forms and queries, live in `schemas/<domain>.ts`, shared by client and server code; never in `components/` or `lib/dal/`. Keep them pure: only zod, types and constants from `@tickr/shared`, no imports from `lib/dal`, `lib/prisma` or `server-only`, and no database checks inside a schema (do those in the DAL or the action). Form messages are translated, so export a function that takes the `validation` translator (such as `createLoginSchema(t)` in `schemas/auth.ts`).
 
